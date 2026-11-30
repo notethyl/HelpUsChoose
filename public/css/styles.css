@@ -1,3 +1,11 @@
+@font-face {
+  font-family: "SiteFont";
+  src: url("/font.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 100 900;
+  font-display: swap;
+}
+
 :root {
   color-scheme: dark;
   --page: #101923;
@@ -9,8 +17,8 @@
   --blue: #66c0f4;
   --red: #d86a70;
   --radius: 8px;
-  --font-ui: Inter, "Segoe UI", Arial, sans-serif;
-  --font-display: Inter, "Segoe UI", Arial, sans-serif;
+  --font-ui: "SiteFont", Inter, "Segoe UI", Arial, sans-serif;
+  --font-display: "SiteFont", Inter, "Segoe UI", Arial, sans-serif;
 }
 
 * { box-sizing: border-box; }
@@ -42,7 +50,8 @@ a { color: inherit; text-decoration: none; }
   height: 30px;
   place-items: center;
   border-radius: 6px;
-  background: linear-gradient(145deg, #66c0f4, #2877aa);
+  overflow: hidden;
+  background: transparent;
   color: #102131;
   font-size: 17px;
   letter-spacing: 0;
