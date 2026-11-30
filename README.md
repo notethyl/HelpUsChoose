@@ -35,6 +35,15 @@ The cover art is stored in `public/covers/`. The catalogue and images already in
 
 See [GAME_CATALOGUE.md](GAME_CATALOGUE.md) for the editing guide. Missing images use `public/covers/placeholder.svg`.
 
+## Site icon and font
+
+Upload these two files directly into the **`public/`** folder:
+
+- `public/icon.png` — used for the browser tab icon and the small logo in the site header.
+- `public/font.woff2` — used for both headings and regular page text.
+
+The filenames and paths are case-sensitive. No HTML or CSS edits are needed after uploading the files. The font file is registered as a regular-weight font; the browser will synthesize bold for headings and labels where the design requests it.
+
 ## Voting
 
 - Left-click a game to vote for it. Left-click it again to clear the vote.
