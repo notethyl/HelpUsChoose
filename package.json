@@ -1,0 +1,15 @@
+{
+  "name": "help-us-choose",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply game-night-votes --local",
+    "db:remote": "wrangler d1 migrations apply game-night-votes --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.49.0"
+  }
+}
