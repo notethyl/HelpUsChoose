@@ -1,13 +1,26 @@
-# HelpUsChoose
+# Help Us Choose
 
-A shared game-night voting site. The game catalogue is kept separate from the voting code so titles and cover art can be changed without editing the interface.
+A shared game-night voting site built with a Cloudflare Worker, D1, and plain HTML, CSS, and JavaScript.
 
-## Game catalogue
+## Current game list
 
-**Add games in `public/games.json` and put their cover images in `public/covers/`.**
+The selection page reads the catalogue in `public/games.json`. The current list contains:
 
-1. Upload a portrait cover image to `public/covers/`. Use 600 × 900 pixels (2:3 ratio) for best results. JPG, PNG, WebP, and SVG are suitable.
-2. Add one object to the array in `public/games.json`:
+- Minecraft
+- Team Fortress 2
+- Roblox
+- How To Fish
+- Super Smash Bros Ultimate
+- Muck
+- R.E.P.O.
+- Straftat
+
+The cover art is stored in `public/covers/`. The catalogue and images already in those folders are the source of truth for the game grid.
+
+## Add or update games
+
+1. Upload the cover image to `public/covers/`. Use a portrait image at 600 × 900 pixels (2:3) where possible.
+2. Add an object to the array in `public/games.json`:
 
    ```json
    {
@@ -17,45 +30,45 @@ A shared game-night voting site. The game catalogue is kept separate from the vo
    }
    ```
 
-3. Use a unique, lowercase ID with hyphens. The cover path must match the uploaded filename exactly.
-4. Save and commit the changes. Once Cloudflare is connected to this repository, a push to the production branch will redeploy the site.
+3. Keep each ID unique and stable. Use lowercase letters, numbers, and hyphens. The cover path must match the image filename.
+4. Commit the image and JSON edit. Cloudflare can publish the update when a commit reaches the connected branch.
 
-Example catalogue:
+See [GAME_CATALOGUE.md](GAME_CATALOGUE.md) for the editing guide. Missing images use `public/covers/placeholder.svg`.
 
-```json
-[
-  {
-    "id": "minecraft",
-    "name": "Minecraft",
-    "cover": "/covers/minecraft.jpg"
-  },
-  {
-    "id": "team-fortress-2",
-    "name": "Team Fortress 2",
-    "cover": "/covers/team-fortress-2.jpg"
-  }
-]
+## Voting
+
+- Left-click a game to vote for it. Left-click it again to clear the vote.
+- Right-click a game to vote against it. Right-click it again to clear the vote. Touch users can press and hold.
+- Each browser profile has one active submission. Submitting again replaces that profile's previous submission.
+- Results show the collected submissions and who voted for or against each visible game.
+- The results toggle controls whether opposing votes are subtracted. With it enabled, the chart score is `max(0, positive votes - negative votes)`.
+- Games with a displayed score of zero are omitted from the chart.
+- Reset removes the current browser profile's submission and returns to selection.
+
+The browser ID is stored in local storage. This is suitable for a casual group poll, but it is not account authentication: clearing browser storage or using another browser profile creates another voting identity. Names and votes are visible to anyone who can open the results page.
+
+## Local development
+
+Install Node.js, then run:
+
+```sh
+npm install
+npm run db:local
+npm run dev
 ```
 
-See [GAME_CATALOGUE.md](GAME_CATALOGUE.md) for the full editing guide. The `public/covers/` directory is where all game artwork belongs. Keep game IDs stable after votes have been submitted.
+Wrangler prints the local address, usually `http://localhost:8787`. Local development uses a local D1 database and does not change production votes.
 
-## Voting behaviour
+## Cloudflare setup
 
-- Left-click a game to vote for it. Left-click again to clear the vote.
-- Right-click a game to vote against it. Right-click again to clear the vote. Touch users can press and hold.
-- Each browser profile has one active submission. Submitting again replaces that profile's previous submission.
-- Results show positive and negative votes and who cast them.
-- The results toggle can include or exclude negative votes. When included, the chart score is `max(0, positive - negative)`.
-- Games with a displayed score of zero are omitted from the pie chart.
-- Reset removes the current browser profile's submission.
+The Worker serves the files in `public/`, handles the voting API in `src/index.js`, and stores submissions in D1.
 
-## Cloudflare deployment
+1. Create a D1 database named `game-night-votes` in Cloudflare, or run `npx wrangler d1 create game-night-votes`.
+2. Copy the database ID into `wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
+3. Install dependencies with `npm install`.
+4. Apply the production schema with `npm run db:remote`.
+5. In Cloudflare Workers & Pages, create a Worker from the GitHub repository `notethyl/HelpUsChoose`.
+6. Set the Worker name to `help-us-choose` to match `wrangler.jsonc`. Set the deploy command to `npm run deploy`. No frontend build step is required.
+7. Deploy. Subsequent pushes to the connected branch can trigger automatic deployments.
 
-The application uses a Cloudflare Worker for the API and Cloudflare D1 for shared vote storage. The static site is served from `public/`.
-
-1. Create a D1 database with `npx wrangler d1 create game-night-votes`.
-2. Put its ID in `wrangler.jsonc`.
-3. Apply the database migration with `npm run db:remote`.
-4. Connect this repository to a Cloudflare Worker and deploy using `npm run deploy`.
-
-See the project setup instructions in the repository once the application files have been added.
+Cloudflare's current guides: [GitHub integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/) and [D1 setup](https://developers.cloudflare.com/d1/get-started/).
