@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="See your group's game votes.">
+  <title>Help Us Choose | Results</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/results.js" defer></script>
+</head>
+<body class="results-page">
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Help Us Choose home"><span class="wordmark-mark">H</span><span>HELP US CHOOSE</span></a>
+      <a class="header-link" href="/">Back to selection <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="page-main results-main">
+      <section class="page-intro results-intro">
+        <div>
+          <p class="eyebrow">THE GROUP HAS SPOKEN</p>
+          <h1>Game night results</h1>
+          <p class="intro-copy">Hover over a chart slice to see who voted for that game and who voted against it.</p>
+        </div>
+        <label class="toggle-control" for="include-negative">
+          <span class="toggle-copy"><strong>Count opposing votes</strong><small>Subtract against votes from for votes</small></span>
+          <input id="include-negative" type="checkbox" checked>
+          <span class="toggle-track" aria-hidden="true"></span>
+        </label>
+      </section>
+
+      <section class="results-layout" aria-live="polite">
+        <div class="chart-panel">
+          <div class="panel-heading">
+            <div><p class="eyebrow">VOTE BREAKDOWN</p><h2>Top picks</h2></div>
+            <span id="game-count" class="panel-meta">0 games</span>
+          </div>
+          <div id="chart-empty" class="chart-empty" hidden>No games have a positive score yet.</div>
+          <div id="chart-area" class="chart-area">
+            <svg id="vote-chart" class="vote-chart" viewBox="0 0 360 360" role="group" aria-label="Game vote distribution"></svg>
+            <div class="chart-center"><strong id="chart-total">0</strong><span>net votes</span></div>
+          </div>
+          <div id="chart-legend" class="chart-legend"></div>
+        </div>
+
+        <aside id="game-detail" class="game-detail" aria-live="polite">
+          <div class="detail-placeholder"><span class="detail-placeholder-icon">◌</span><strong>Explore the chart</strong><p>Hover over a game to see its votes and who cast them.</p></div>
+        </aside>
+      </section>
+
+      <section class="participants-section">
+        <div class="section-heading"><div><p class="eyebrow">EVERY SUBMISSION</p><h2>Collected votes</h2></div><span id="participant-count" class="panel-meta">0 participants</span></div>
+        <div id="participant-list" class="participant-list"><div class="loading-state">Loading votes…</div></div>
+      </section>
+
+      <section class="reset-panel">
+        <div><strong>Want to change your vote?</strong><p>Reset removes your current submission and takes you back to the game list.</p></div>
+        <button id="reset-button" class="secondary-button" type="button">Reset my vote</button>
+      </section>
+    </main>
+
+    <footer class="site-footer"><span>HELP US CHOOSE</span><span>Results update when a participant submits a vote.</span></footer>
+  </div>
+</body>
+</html>
