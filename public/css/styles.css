@@ -324,6 +324,36 @@ h1 { margin-bottom: 8px; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; le
 .reset-panel p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
 .secondary-button { min-height: 38px; border-color: rgba(216, 106, 112, .34); background: rgba(117, 44, 53, .12); color: #e3a1a5; white-space: nowrap; }
 .secondary-button:hover { border-color: rgba(216, 106, 112, .7); background: rgba(117, 44, 53, .22); }
+
+.site-header { position: relative; justify-content: center; }
+.header-link { position: absolute; right: 0; }
+.page-intro { position: relative; justify-content: center; }
+.page-intro > div:first-child { width: 100%; text-align: center; }
+.intro-copy { margin-right: auto; margin-left: auto; }
+.selection-summary { position: absolute; right: 0; bottom: 0; justify-content: center; }
+.interaction-key { justify-content: center; }
+.game-title { text-align: center; }
+.submit-panel { align-items: center; flex-direction: column; justify-content: center; }
+.name-field { width: min(420px, 100%); text-align: center; }
+.name-field input { text-align: center; }
+.submit-actions { width: 100%; align-items: center; flex-direction: column; justify-content: center; gap: 8px; }
+.form-message { max-width: 100%; text-align: center; }
+.primary-button { min-width: 180px; }
+.site-footer { justify-content: center; flex-wrap: wrap; text-align: center; }
+.results-intro { align-items: center; }
+.toggle-control { position: absolute; right: 0; }
+.toggle-copy { text-align: center; }
+.panel-heading, .section-heading { flex-direction: column; justify-content: center; text-align: center; }
+.detail-content { text-align: center; }
+.detail-heading h3 { text-align: center; }
+.detail-stats { text-align: center; }
+.voter-group h4 { justify-content: center; }
+.voter-names { text-align: center; }
+.participant-card { grid-template-columns: 1fr; justify-items: center; text-align: center; }
+.participant-name { justify-content: center; }
+.participant-votes { justify-content: center; }
+.reset-panel { align-items: center; flex-direction: column; justify-content: center; text-align: center; }
+
 @media (min-width: 1200px) { .games-grid { column-gap: 24px; } }
 @media (max-width: 850px) {
   .site-shell { width: min(100% - 32px, 720px); }
@@ -338,19 +368,22 @@ h1 { margin-bottom: 8px; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; le
   .site-header { height: 62px; }
   .header-note { display: none; }
   .page-main { padding-top: 33px; }
-  .page-intro { align-items: start; flex-direction: column; gap: 16px; }
+  .page-intro { align-items: center; flex-direction: column; gap: 16px; }
+  .page-intro > div:first-child { width: 100%; }
+  .selection-summary, .toggle-control { position: static; width: 100%; align-self: stretch; }
+  .results-intro { margin-bottom: 24px; }
   h1 { font-size: 32px; }
   .selection-summary { align-self: stretch; justify-content: center; }
   .interaction-key { gap: 10px 14px; font-size: 10px; }
   .key-mobile { display: inline; color: #7f91a2; }
   .games-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 13px; }
   .game-title { min-height: 42px; font-size: 16px; letter-spacing: -.2px; }
-  .submit-panel { align-items: stretch; flex-direction: column; gap: 16px; margin-top: 27px; padding: 16px; }
+  .submit-panel { align-items: center; flex-direction: column; gap: 16px; margin-top: 27px; padding: 16px; }
   .name-field { width: 100%; }
-  .submit-actions { align-items: stretch; flex-direction: column; gap: 8px; }
-  .form-message { max-width: none; min-height: 0; }
+  .submit-actions { align-items: center; flex-direction: column; gap: 8px; }
+  .form-message { max-width: none; min-height: 0; text-align: center; }
   .primary-button { width: 100%; }
-  .site-footer { flex-direction: column; gap: 5px; }
+  .site-footer { align-items: center; flex-direction: column; gap: 5px; }
   .results-intro { gap: 18px; }
   .toggle-control { width: 100%; justify-content: space-between; }
   .chart-panel { padding: 15px; }
@@ -358,7 +391,7 @@ h1 { margin-bottom: 8px; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; le
   .game-detail { min-height: 320px; }
   .detail-content { padding: 16px; }
   .participant-card { grid-template-columns: 1fr; gap: 10px; }
-  .reset-panel { align-items: stretch; flex-direction: column; }
+  .reset-panel { align-items: center; flex-direction: column; text-align: center; }
   .secondary-button { width: 100%; }
 }
 @media (prefers-reduced-motion: reduce) {
