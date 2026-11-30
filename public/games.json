@@ -10,13 +10,13 @@
     "cover": "/covers/team-fortress-2.jpg"
   },
   {
-    "id": "ultrakill",
-    "name": "ULTRAKILL",
-    "cover": "/covers/ultrakill.jpg"
+    "id": "repo",
+    "name": "REPO",
+    "cover": "/covers/repo.jpg"
   },
   {
-    "id": "terraria",
-    "name": "Terraria",
-    "cover": "/covers/terraria.jpg"
+    "id": "straftat",
+    "name": "Straftat",
+    "cover": "/covers/straftat.jpg"
   }
 ]
