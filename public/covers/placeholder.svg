@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 900" role="img" aria-label="Cover image unavailable">
+  <rect width="600" height="900" fill="#172331"/>
+  <rect x="28" y="28" width="544" height="844" rx="12" fill="none" stroke="#3d566c" stroke-width="3"/>
+  <path d="M220 365h160v120H220z" fill="#263d52"/>
+  <path d="m220 466 48-52 36 36 25-28 51 44" fill="none" stroke="#66c0f4" stroke-width="9" stroke-linecap="round" stroke-linejoin="round"/>
+  <circle cx="340" cy="394" r="13" fill="#66c0f4"/>
+  <text x="300" y="550" fill="#b3c4d3" font-family="Arial,sans-serif" font-size="25" text-anchor="middle">COVER UNAVAILABLE</text>
+</svg>
