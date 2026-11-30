@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#101923">
+  <meta name="description" content="Choose the games your group wants to play.">
+  <title>Help Us Choose | Games</title>
+  <link rel="stylesheet" href="/css/styles.css">
+  <script src="/js/common.js" defer></script>
+  <script src="/js/selection.js" defer></script>
+</head>
+<body>
+  <div class="site-shell">
+    <header class="site-header">
+      <a class="wordmark" href="/" aria-label="Help Us Choose home"><span class="wordmark-mark">H</span><span>HELP US CHOOSE</span></a>
+      <a class="header-link" href="/results.html">View results <span aria-hidden="true">↗</span></a>
+    </header>
+
+    <main class="page-main">
+      <section class="page-intro">
+        <div>
+          <p class="eyebrow">PICK YOUR NEXT SESSION</p>
+          <h1>What are we playing?</h1>
+          <p class="intro-copy">Choose every game you'd be up for. Right-click a game to vote against it.</p>
+        </div>
+        <div class="selection-summary" aria-live="polite">
+          <span><strong id="positive-count">0</strong> for</span>
+          <span class="summary-separator">·</span>
+          <span><strong id="negative-count">0</strong> against</span>
+        </div>
+      </section>
+
+      <div class="interaction-key" aria-label="Voting instructions">
+        <span class="key-item"><span class="key-dot key-positive"></span> Click to vote for</span>
+        <span class="key-item"><span class="key-dot key-negative"></span> Right-click to vote against</span>
+        <span class="key-item key-mobile">Touch and hold to vote against</span>
+      </div>
+
+      <section id="games-grid" class="games-grid" aria-label="Available games">
+        <div class="loading-state">Loading games…</div>
+      </section>
+
+      <form id="vote-form" class="submit-panel">
+        <div class="name-field">
+          <label for="voter-name">Your name</label>
+          <input id="voter-name" name="name" type="text" maxlength="32" autocomplete="nickname" placeholder="Enter your name" required>
+        </div>
+        <div class="submit-actions">
+          <p id="form-message" class="form-message" role="status"></p>
+          <button id="submit-button" class="primary-button" type="submit">Submit vote <span aria-hidden="true">→</span></button>
+        </div>
+      </form>
+    </main>
+
+    <footer class="site-footer"><span>HELP US CHOOSE</span><span>Votes are shared with everyone viewing the results.</span></footer>
+  </div>
+</body>
+</html>
