@@ -10,8 +10,28 @@
     "cover": "/covers/team-fortress-2.jpg"
   },
   {
+    "id": "roblox",
+    "name": "Roblox",
+    "cover": "/covers/roblox.jpg"
+  },
+    {
+    "id": "howtofish",
+    "name": "How To Fish",
+    "cover": "/covers/howtofish.jpg"
+  },
+  {
+    "id": "ssbu",
+    "name": "Super Smash Bros Ultimate",
+    "cover": "/covers/ssbu.jpg"
+  },
+  {
+    "id": "muck",
+    "name": "muck",
+    "cover": "/covers/muck.jpg"
+  },
+  {
     "id": "repo",
-    "name": "REPO",
+    "name": "R.E.P.O.",
     "cover": "/covers/repo.jpg"
   },
   {
