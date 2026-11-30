@@ -11,7 +11,7 @@
     {
       "binding": "DB",
       "database_name": "game-night-votes",
-      "database_id": "REPLACE_WITH_D1_DATABASE_ID",
+      "database_id": "92788cec-5cb0-4fd9-939f-a640c5794d18",
       "migrations_dir": "migrations"
     }
   ]
