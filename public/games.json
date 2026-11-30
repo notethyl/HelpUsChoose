@@ -1,0 +1,22 @@
+[
+  {
+    "id": "minecraft",
+    "name": "Minecraft",
+    "cover": "/covers/minecraft.jpg"
+  },
+  {
+    "id": "team-fortress-2",
+    "name": "Team Fortress 2",
+    "cover": "/covers/team-fortress-2.jpg"
+  },
+  {
+    "id": "ultrakill",
+    "name": "ULTRAKILL",
+    "cover": "/covers/ultrakill.jpg"
+  },
+  {
+    "id": "terraria",
+    "name": "Terraria",
+    "cover": "/covers/terraria.jpg"
+  }
+]
