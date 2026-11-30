@@ -1,14 +1,24 @@
-# Managing the game list
+# Game catalogue
 
-The catalogue has two parts:
+The selection page reads `public/games.json`. Add cover files to `public/covers/`.
 
-- `public/games.json` contains the game IDs, display titles, and cover image paths.
-- `public/covers/` contains the actual cover image files.
+## Current games
+
+| ID | Display name | Cover file |
+|---|---|---|
+| `minecraft` | Minecraft | `minecraft.jpg` |
+| `team-fortress-2` | Team Fortress 2 | `team-fortress-2.jpg` |
+| `roblox` | Roblox | `roblox.jpg` |
+| `howtofish` | How To Fish | `howtofish.jpg` |
+| `ssbu` | Super Smash Bros Ultimate | `ssbu.jpg` |
+| `muck` | muck | `muck.jpg` |
+| `repo` | R.E.P.O. | `repo.jpg` |
+| `straftat` | Straftat | `straftat.jpg` |
 
 ## Add a game
 
-1. Open `public/covers/` and upload the cover image. Recommended dimensions are **600 × 900 pixels**.
-2. Open `public/games.json` and add a new object inside the JSON array:
+1. Upload its cover image into `public/covers/`. A 600 × 900 image (2:3 portrait) is recommended.
+2. Add an object to the JSON array in `public/games.json`:
 
    ```json
    {
@@ -18,38 +28,13 @@ The catalogue has two parts:
    }
    ```
 
-3. Save both files in the same commit.
+3. Keep the ID unique and use lowercase letters, numbers, or hyphens.
+4. Make the cover path match the uploaded file exactly.
+5. Commit both changes.
 
-The `id` must be unique and should not be changed after votes have been submitted. Use lowercase letters, numbers, and hyphens. The `cover` value is a path from the website root, so it must start with `/covers/`.
+## Notes
 
-## Example
-
-```json
-[
-  {
-    "id": "minecraft",
-    "name": "Minecraft",
-    "cover": "/covers/minecraft.jpg"
-  },
-  {
-    "id": "team-fortress-2",
-    "name": "Team Fortress 2",
-    "cover": "/covers/team-fortress-2.jpg"
-  },
-  {
-    "id": "elden-ring",
-    "name": "Elden Ring",
-    "cover": "/covers/elden-ring.jpg"
-  }
-]
-```
-
-## Image guidelines
-
-- Recommended: 600 × 900 pixels (2:3 portrait).
-- Formats: JPG, PNG, WebP, or SVG.
-- Use a descriptive filename that matches the game ID.
-- Keep file names lowercase and use hyphens instead of spaces.
-- Large images can slow down the page; compress them before uploading.
-
-After the files are committed, the connected Cloudflare deployment will publish the updated catalogue and images.
+- Keep IDs stable after people have voted. Stored votes are associated with game IDs.
+- JPG, PNG, WebP, and SVG covers are supported.
+- Use compressed images to keep the page quick to load.
+- If an image cannot be loaded, the page displays `public/covers/placeholder.svg`.
