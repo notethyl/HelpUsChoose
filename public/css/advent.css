@@ -133,6 +133,15 @@ h1 {
   line-height: 1;
 }
 
+.tile-reward-icon img {
+  display: block;
+  max-width: 72%;
+  max-height: 58px;
+  width: auto;
+  height: auto;
+  object-fit: contain;
+}
+
 .day-tile.is-revealed {
   border-color: rgba(160, 165, 182, .38);
   background: rgba(29, 31, 39, .7);
@@ -260,6 +269,16 @@ h1 {
   color: #d1d1d7;
   font-size: 44px;
   line-height: 1.2;
+}
+
+.reward-icon img {
+  display: block;
+  max-width: min(220px, 100%);
+  max-height: 180px;
+  width: auto;
+  height: auto;
+  margin: 0 auto;
+  object-fit: contain;
 }
 
 .reward h3 {
