@@ -54,6 +54,21 @@
     return String(value ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
   }
 
+  function setRewardIcon(container, value) {
+    container.replaceChildren();
+    const iconValue = String(value ?? "").trim();
+
+    if (/\.(png|jpe?g|gif|webp|svg)([?#].*)?$/i.test(iconValue)) {
+      const image = document.createElement("img");
+      image.src = iconValue.startsWith("/") ? iconValue : "/" + iconValue.replace(/^\/+/, "");
+      image.alt = "";
+      image.decoding = "async";
+      container.appendChild(image);
+    } else {
+      container.textContent = iconValue;
+    }
+  }
+
   function openDay(day) {
     const entry = days.get(day) || { day, unlocked: false };
     const available = isUnlocked(entry);
@@ -91,7 +106,7 @@
     revealedDays.add(day);
     saveRevealedDays();
 
-    document.getElementById("reward-icon").textContent = entry.icon;
+    setRewardIcon(document.getElementById("reward-icon"), entry.icon);
     document.getElementById("reward-title").textContent = entry.title;
     document.getElementById("reward-description").textContent = entry.description;
     challengePanel.hidden = true;
@@ -122,7 +137,7 @@
       if (revealed) {
         const icon = document.createElement("span");
         icon.className = "tile-reward-icon";
-        icon.textContent = entry.icon;
+        setRewardIcon(icon, entry.icon);
         button.appendChild(icon);
       } else {
         const number = document.createElement("span");
