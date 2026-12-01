@@ -55,6 +55,33 @@ Example entry:
 
 The calendar does not unlock days based on the current date. Locked days respond with `Patience.`.
 
+### Optional trivia challenges
+
+A day can omit the `challenge` property (or set it to `null`) to use the normal reveal flow. To require a trivia answer before its reward is revealed, add a challenge object:
+
+```json
+{
+  "day": 2,
+  "unlocked": true,
+  "icon": "★",
+  "title": "Second reward",
+  "description": "A reward behind a question.",
+  "challenge": {
+    "question": "What is the capital of Canada?",
+    "answer": "Ottawa",
+    "acceptedAnswers": ["ottawa, ontario", "the city of Ottawa"]
+  }
+}
+```
+
+- `question` is the prompt shown to the user.
+- `answer` is the main correct answer.
+- `acceptedAnswers` is an optional array of additional correct answers.
+- Answers are checked without regard to capitalization, and repeated spaces are normalized.
+- Users can retry incorrect answers. A correct answer reveals the reward and saves that reveal in their browser.
+
+Challenges are a casual puzzle gate, not secure authentication: the challenge answers are included in the public calendar JSON and can be inspected by anyone who knows how to view the site's files.
+
 ## Site icon and font
 
 Upload these two files directly into the **`public/`** folder:
