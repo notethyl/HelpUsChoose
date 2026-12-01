@@ -31,6 +31,15 @@
         <div class="large-lock" id="large-lock" aria-hidden="true"></div>
         <p class="dialog-kicker" id="dialog-kicker">SEALED ENTRY</p>
         <h2 id="dialog-day">DAY 01</h2>
+        <section class="challenge" id="challenge" hidden aria-labelledby="challenge-question">
+          <p class="challenge-label">CHALLENGE // RESPONSE REQUIRED</p>
+          <p class="challenge-question" id="challenge-question"></p>
+          <form id="challenge-form" class="challenge-form">
+            <label class="visually-hidden" for="challenge-answer">Your answer</label>
+            <input id="challenge-answer" name="answer" type="text" autocomplete="off" placeholder="ENTER YOUR ANSWER" required>
+            <button class="action-button primary" type="submit">SUBMIT ANSWER.</button>
+          </form>
+        </section>
         <div class="reward" id="reward" hidden>
           <div class="reward-icon" id="reward-icon"></div>
           <h3 id="reward-title"></h3>
