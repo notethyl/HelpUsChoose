@@ -2,6 +2,7 @@
   const grid = document.getElementById("calendar-grid");
   const dialog = document.getElementById("day-dialog");
   const closeButton = document.getElementById("close-day");
+  const closeSecondaryButton = document.getElementById("close-day-secondary");
   const unlockButton = document.getElementById("unlock-day");
   const lockTarget = document.getElementById("large-lock");
   const reward = document.getElementById("reward");
@@ -30,7 +31,7 @@
     try {
       localStorage.setItem(revealedStorageKey, JSON.stringify([...revealedDays]));
     } catch {
-      // The reveal remains visible for this page session if storage is unavailable.
+      // Keep the reveal visible for this page session if storage is unavailable.
     }
   }
 
@@ -58,9 +59,8 @@
     const available = isUnlocked(entry);
     const revealed = available && revealedDays.has(day);
 
-    document.getElementById("dialog-day").textContent = "DAY " + String(day).padStart(2, "0");
-    document.getElementById("dialog-code").textContent = "DEC // " + String(day).padStart(2, "0");
-    document.getElementById("dialog-kicker").textContent = revealed ? "ENTRY RECOVERED" : available ? "ENTRY AVAILABLE" : "SEALED ENTRY";
+    document.getElementById("dialog-day").textContent = String(day).padStart(2, "0");
+    document.getElementById("dialog-kicker").textContent = "";
     lockTarget.innerHTML = lockSvg(available);
     lockTarget.classList.toggle("broken", available);
     reward.hidden = true;
@@ -69,7 +69,7 @@
     message.textContent = "";
     unlockButton.disabled = false;
     unlockButton.hidden = false;
-    unlockButton.textContent = "UNLOCK.";
+    unlockButton.textContent = "Unlock.";
     dialog.dataset.day = String(day);
 
     if (revealed) showReward(entry);
@@ -97,10 +97,9 @@
     challengePanel.hidden = true;
     reward.hidden = false;
     message.textContent = "";
-    document.getElementById("dialog-kicker").textContent = "ENTRY RECOVERED";
     lockTarget.innerHTML = lockSvg(true);
     lockTarget.classList.add("broken");
-    unlockButton.textContent = "UNLOCKED.";
+    unlockButton.textContent = "Unlocked.";
     unlockButton.disabled = true;
     unlockButton.hidden = false;
     renderCalendar();
@@ -125,11 +124,6 @@
         icon.className = "tile-reward-icon";
         icon.textContent = entry.icon;
         button.appendChild(icon);
-
-        const state = document.createElement("span");
-        state.className = "tile-state";
-        state.textContent = "REVEALED";
-        button.appendChild(state);
       } else {
         const number = document.createElement("span");
         number.className = "day-number";
@@ -140,11 +134,6 @@
         lock.className = "tile-lock";
         lock.innerHTML = lockSvg(available);
         button.appendChild(lock);
-
-        const state = document.createElement("span");
-        state.className = "tile-state";
-        state.textContent = available ? "UNOPENED" : "LOCKED";
-        button.appendChild(state);
       }
 
       button.addEventListener("click", () => openDay(day));
@@ -153,6 +142,7 @@
   }
 
   closeButton.addEventListener("click", () => dialog.close());
+  closeSecondaryButton.addEventListener("click", () => dialog.close());
 
   unlockButton.addEventListener("click", () => {
     const entry = days.get(Number(dialog.dataset.day));
@@ -175,7 +165,7 @@
     if (challenge.answers.includes(normalizeAnswer(challengeAnswer.value))) {
       showReward(entry);
     } else {
-      message.textContent = "INCORRECT. TRY AGAIN.";
+      message.textContent = "Not quite. Try again.";
       challengeAnswer.select();
     }
   });
@@ -196,6 +186,5 @@
     .catch(() => {
       days = new Map();
       renderCalendar();
-      document.getElementById("status-text").textContent = "SIGNAL LOST // LOCKS ENGAGED";
     });
 })();
