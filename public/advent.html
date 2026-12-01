@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#08090d">
+  <title>December // Help Us Choose</title>
+  <link rel="icon" type="image/png" href="/icon.png">
+  <link rel="stylesheet" href="/css/advent.css">
+</head>
+<body>
+  <main class="calendar-shell">
+    <header class="calendar-header">
+      <a class="back-link" href="/" aria-label="Return to Help Us Choose">↶ <span>RETURN</span></a>
+      <div class="heading">
+        <p class="overline">ARCHIVE // 12</p>
+        <h1>DECEMBER</h1>
+        <p class="subtitle">THIRTY-ONE DAYS. TAKE YOUR TIME.</p>
+      </div>
+      <span class="header-mark" aria-hidden="true">✳</span>
+    </header>
+    <div class="status-line"><span class="status-light"></span><span id="status-text">LOCKS ENGAGED</span><span class="status-code">SYS.12 / 31</span></div>
+    <section class="calendar-grid" id="calendar-grid" aria-label="December advent calendar"></section>
+    <footer class="calendar-footer"><span>DO NOT FORCE THE LOCKS.</span><span>END OF TRANSMISSION</span></footer>
+  </main>
+
+  <dialog class="day-dialog" id="day-dialog" aria-labelledby="dialog-day">
+    <div class="dialog-frame">
+      <div class="dialog-topline"><span>ACCESS TERMINAL</span><span id="dialog-code">DEC // 00</span></div>
+      <div class="dialog-content">
+        <div class="large-lock" id="large-lock" aria-hidden="true"></div>
+        <p class="dialog-kicker" id="dialog-kicker">SEALED ENTRY</p>
+        <h2 id="dialog-day">DAY 01</h2>
+        <div class="reward" id="reward" hidden>
+          <div class="reward-icon" id="reward-icon"></div>
+          <h3 id="reward-title"></h3>
+          <p id="reward-description"></p>
+        </div>
+        <p class="response-message" id="response-message" role="status" aria-live="polite"></p>
+        <div class="dialog-actions">
+          <button class="action-button secondary" id="close-day" type="button">NOT NOW.</button>
+          <button class="action-button primary" id="unlock-day" type="button">UNLOCK.</button>
+        </div>
+      </div>
+      <div class="dialog-bottomline"><span>USER INPUT REQUIRED</span><span>▮▮▯</span></div>
+    </div>
+  </dialog>
+  <script src="/js/advent.js"></script>
+</body>
+</html>
