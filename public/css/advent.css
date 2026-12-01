@@ -55,6 +55,9 @@ h1 { margin: 0; color: #e4d9dc; font-size: clamp(36px, 7vw, 64px); font-weight: 
 .day-tile.is-unlocked { border-color: #70434d; background: linear-gradient(145deg, #261a22, #111219); }
 .day-tile.is-unlocked .tile-lock { color: #b45b66; }
 .tile-state { color: #716b76; font-size: 8px; letter-spacing: .22em; }
+.tile-reward-icon { display: flex; width: 100%; min-height: 58px; align-items: center; justify-content: center; color: #e0a0a8; font-size: clamp(30px, 4vw, 44px); line-height: 1; text-shadow: 0 0 18px rgba(190,69,83,.35); }
+.day-tile.is-revealed { border-color: #8b4c59; background: radial-gradient(ellipse at 50% 35%, rgba(113,42,58,.28), transparent 70%), linear-gradient(145deg, #211720, #101117); }
+.day-tile.is-revealed .tile-state { color: #c17a84; }
 .day-tile.is-unlocked .tile-state { color: #b46a74; }
 .calendar-footer { display: flex; justify-content: space-between; gap: 15px; padding: 17px 0 30px; border-top: 1px solid var(--line); color: #625d67; font-size: 9px; letter-spacing: .18em; }
 .day-dialog { width: min(760px, calc(100% - 28px)); max-width: none; max-height: min(850px, calc(100% - 28px)); padding: 0; overflow: auto; border: 1px solid #68404b; border-radius: 3px; color: var(--text); background: #0b0b11; box-shadow: 0 0 0 1px rgba(169,68,82,.13), 0 30px 120px #000; }
