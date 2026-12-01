@@ -35,6 +35,26 @@ The cover art is stored in `public/covers/`. The catalogue and images already in
 
 See [GAME_CATALOGUE.md](GAME_CATALOGUE.md) for the editing guide. Missing images use `public/covers/placeholder.svg`.
 
+## December advent calendar
+
+The hidden calendar is available by clicking the site logo, or directly at `/advent.html`.
+
+All 31 days are defined in `public/advent.json`. Days remain locked until manually edited. To publish a reward, edit that day's entry and set `unlocked` to `true`, then provide non-empty `icon`, `title`, and `description` values. The icon can be an emoji or a short symbol. Commit the change to deploy it. Set `unlocked` back to `false` to reseal a day.
+
+Example entry:
+
+```json
+{
+  "day": 1,
+  "unlocked": true,
+  "icon": "★",
+  "title": "First reward",
+  "description": "A small surprise for the first day."
+}
+```
+
+The calendar does not unlock days based on the current date. Locked days respond with `Patience.`.
+
 ## Site icon and font
 
 Upload these two files directly into the **`public/`** folder:
