@@ -5,12 +5,12 @@
   const unlockButton = document.getElementById("unlock-day");
   const lockTarget = document.getElementById("large-lock");
   const reward = document.getElementById("reward");
+  const challengePanel = document.getElementById("challenge");
+  const challengeForm = document.getElementById("challenge-form");
+  const challengeQuestion = document.getElementById("challenge-question");
+  const challengeAnswer = document.getElementById("challenge-answer");
   const message = document.getElementById("response-message");
   const revealedStorageKey = "help-us-choose-advent-revealed";
-
-  const escapeText = value => String(value ?? "").replace(/[&<>"']/g, character => ({
-    "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;"
-  })[character]);
 
   const lockSvg = broken => broken
     ? '<svg viewBox="0 0 64 72" fill="none" aria-hidden="true"><path d="M18 31v-9C18 10 25 4 34 4c8 0 14 5 15 13" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m44 5 8 10-11 5" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="29" width="48" height="38" rx="4" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="3"/><path d="m33 39-8 10 8 3-5 9 13-14-8-2 5-6" fill="currentColor"/></svg>'
@@ -38,6 +38,21 @@
     return entry?.unlocked === true && Boolean(entry.title && entry.description && entry.icon);
   }
 
+  function getChallenge(entry) {
+    const challenge = entry?.challenge;
+    if (!challenge || typeof challenge !== "object" || !challenge.question?.trim()) return null;
+
+    const answers = [challenge.answer, ...(Array.isArray(challenge.acceptedAnswers) ? challenge.acceptedAnswers : [])]
+      .filter(answer => typeof answer === "string" && answer.trim())
+      .map(normalizeAnswer);
+
+    return answers.length ? { question: challenge.question, answers } : null;
+  }
+
+  function normalizeAnswer(value) {
+    return String(value ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+  }
+
   function openDay(day) {
     const entry = days.get(day) || { day, unlocked: false };
     const available = isUnlocked(entry);
@@ -49,13 +64,26 @@
     lockTarget.innerHTML = lockSvg(available);
     lockTarget.classList.toggle("broken", available);
     reward.hidden = true;
+    challengePanel.hidden = true;
+    challengeAnswer.value = "";
     message.textContent = "";
     unlockButton.disabled = false;
+    unlockButton.hidden = false;
     unlockButton.textContent = "UNLOCK.";
     dialog.dataset.day = String(day);
 
     if (revealed) showReward(entry);
     dialog.showModal();
+  }
+
+  function showChallenge(challenge) {
+    challengeQuestion.textContent = challenge.question;
+    challengePanel.hidden = false;
+    reward.hidden = true;
+    unlockButton.hidden = true;
+    message.textContent = "";
+    challengeAnswer.value = "";
+    challengeAnswer.focus();
   }
 
   function showReward(entry) {
@@ -66,6 +94,7 @@
     document.getElementById("reward-icon").textContent = entry.icon;
     document.getElementById("reward-title").textContent = entry.title;
     document.getElementById("reward-description").textContent = entry.description;
+    challengePanel.hidden = true;
     reward.hidden = false;
     message.textContent = "";
     document.getElementById("dialog-kicker").textContent = "ENTRY RECOVERED";
@@ -73,6 +102,7 @@
     lockTarget.classList.add("broken");
     unlockButton.textContent = "UNLOCKED.";
     unlockButton.disabled = true;
+    unlockButton.hidden = false;
     renderCalendar();
   }
 
@@ -123,10 +153,31 @@
   }
 
   closeButton.addEventListener("click", () => dialog.close());
+
   unlockButton.addEventListener("click", () => {
     const entry = days.get(Number(dialog.dataset.day));
-    if (isUnlocked(entry)) showReward(entry);
-    else message.textContent = "Patience.";
+    if (!isUnlocked(entry)) {
+      message.textContent = "Patience.";
+      return;
+    }
+
+    const challenge = getChallenge(entry);
+    if (challenge) showChallenge(challenge);
+    else showReward(entry);
+  });
+
+  challengeForm.addEventListener("submit", event => {
+    event.preventDefault();
+    const entry = days.get(Number(dialog.dataset.day));
+    const challenge = getChallenge(entry);
+    if (!isUnlocked(entry) || !challenge) return;
+
+    if (challenge.answers.includes(normalizeAnswer(challengeAnswer.value))) {
+      showReward(entry);
+    } else {
+      message.textContent = "INCORRECT. TRY AGAIN.";
+      challengeAnswer.select();
+    }
   });
 
   dialog.addEventListener("click", event => {
