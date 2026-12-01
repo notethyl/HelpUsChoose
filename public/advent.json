@@ -2,10 +2,10 @@
   "days": [
     {
       "day": 1,
-      "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "unlocked": true,
+      "icon": "assets/day1.png",
+      "title": "Dragon Slayer Dragon's Fury",
+      "description": "We gotta start somewhere. Be prepared for these locks to get tougher."
     },
     {
       "day": 2,
