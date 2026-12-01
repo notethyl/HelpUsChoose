@@ -3,55 +3,44 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#08090d">
-  <title>December // Help Us Choose</title>
+  <meta name="theme-color" content="#090a0d">
+  <title>December</title>
   <link rel="icon" type="image/png" href="/icon.png">
   <link rel="stylesheet" href="/css/advent.css">
 </head>
 <body>
   <main class="calendar-shell">
+    <a class="back-link" href="/" aria-label="Return to Help Us Choose">←</a>
     <header class="calendar-header">
-      <a class="back-link" href="/" aria-label="Return to Help Us Choose">↶ <span>RETURN</span></a>
-      <div class="heading">
-        <p class="overline">ARCHIVE // 12</p>
-        <h1>DECEMBER</h1>
-        <p class="subtitle">THIRTY-ONE DAYS. TAKE YOUR TIME.</p>
-      </div>
-      <span class="header-mark" aria-hidden="true">✳</span>
+      <h1>December</h1>
     </header>
-    <div class="status-line"><span class="status-light"></span><span id="status-text">LOCKS ENGAGED</span><span class="status-code">SYS.12 / 31</span></div>
-    <section class="calendar-grid" id="calendar-grid" aria-label="December advent calendar"></section>
-    <footer class="calendar-footer"><span>DO NOT FORCE THE LOCKS.</span><span>END OF TRANSMISSION</span></footer>
+    <section class="calendar-grid" id="calendar-grid" aria-label="December calendar"></section>
   </main>
 
   <dialog class="day-dialog" id="day-dialog" aria-labelledby="dialog-day">
-    <div class="dialog-frame">
-      <div class="dialog-topline"><span>ACCESS TERMINAL</span><span id="dialog-code">DEC // 00</span></div>
-      <div class="dialog-content">
-        <div class="large-lock" id="large-lock" aria-hidden="true"></div>
-        <p class="dialog-kicker" id="dialog-kicker">SEALED ENTRY</p>
-        <h2 id="dialog-day">DAY 01</h2>
-        <section class="challenge" id="challenge" hidden aria-labelledby="challenge-question">
-          <p class="challenge-label">CHALLENGE // RESPONSE REQUIRED</p>
-          <p class="challenge-question" id="challenge-question"></p>
-          <form id="challenge-form" class="challenge-form">
-            <label class="visually-hidden" for="challenge-answer">Your answer</label>
-            <input id="challenge-answer" name="answer" type="text" autocomplete="off" placeholder="ENTER YOUR ANSWER" required>
-            <button class="action-button primary" type="submit">SUBMIT ANSWER.</button>
-          </form>
-        </section>
-        <div class="reward" id="reward" hidden>
-          <div class="reward-icon" id="reward-icon"></div>
-          <h3 id="reward-title"></h3>
-          <p id="reward-description"></p>
-        </div>
-        <p class="response-message" id="response-message" role="status" aria-live="polite"></p>
-        <div class="dialog-actions">
-          <button class="action-button secondary" id="close-day" type="button">NOT NOW.</button>
-          <button class="action-button primary" id="unlock-day" type="button">UNLOCK.</button>
-        </div>
+    <button class="dialog-close" id="close-day" type="button" aria-label="Close">×</button>
+    <div class="dialog-content">
+      <div class="large-lock" id="large-lock" aria-hidden="true"></div>
+      <p class="dialog-kicker" id="dialog-kicker"></p>
+      <h2 id="dialog-day">01</h2>
+      <section class="challenge" id="challenge" hidden aria-labelledby="challenge-question">
+        <p class="challenge-question" id="challenge-question"></p>
+        <form id="challenge-form" class="challenge-form">
+          <label class="visually-hidden" for="challenge-answer">Your answer</label>
+          <input id="challenge-answer" name="answer" type="text" autocomplete="off" placeholder="Your answer" required>
+          <button class="action-button primary" type="submit">Submit</button>
+        </form>
+      </section>
+      <div class="reward" id="reward" hidden>
+        <div class="reward-icon" id="reward-icon"></div>
+        <h3 id="reward-title"></h3>
+        <p id="reward-description"></p>
       </div>
-      <div class="dialog-bottomline"><span>USER INPUT REQUIRED</span><span>▮▮▯</span></div>
+      <p class="response-message" id="response-message" role="status" aria-live="polite"></p>
+      <div class="dialog-actions">
+        <button class="action-button secondary" id="close-day-secondary" type="button">Not now.</button>
+        <button class="action-button primary" id="unlock-day" type="button">Unlock.</button>
+      </div>
     </div>
   </dialog>
   <script src="/js/advent.js"></script>
