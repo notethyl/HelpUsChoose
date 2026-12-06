@@ -330,6 +330,18 @@ h1 {
 .action-button.primary:hover { background: #292c36; }
 .action-button:focus-visible { outline: 2px solid #aeb3c2; outline-offset: 3px; }
 
+
+.secret-letter {
+  display: inline-block;
+  animation: secret-letter-flicker 7.4s infinite;
+}
+
+@keyframes secret-letter-flicker {
+  0%, 70%, 73%, 77%, 100% { opacity: 1; text-shadow: none; }
+  71%, 75% { opacity: .18; text-shadow: 0 0 7px rgba(220, 225, 255, .7); }
+  72%, 76% { opacity: .92; text-shadow: 0 0 4px rgba(220, 225, 255, .45); }
+}
+
 @keyframes appear {
   from { opacity: 0; transform: translateY(8px); }
   to { opacity: 1; transform: translateY(0); }
