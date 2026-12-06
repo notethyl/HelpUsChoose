@@ -54,7 +54,7 @@
     audio.preload = "auto";
   });
   runnerAudio.background.loop = true;
-  runnerAudio.background.volume = 0.4;
+  runnerAudio.background.volume = 0.7;
 
   const runnerAssetsReady = Promise.all(Object.values(runnerImages).map(image => new Promise(resolve => {
     if (image.complete) {
