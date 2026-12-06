@@ -159,7 +159,14 @@
       const revealed = available && revealedDays.has(day);
       const button = document.createElement("button");
       button.type = "button";
-      button.className = "day-tile" + (revealed ? " is-revealed" : available ? " is-unlocked" : "");
+      const dayStyle = [7, 14, 21].includes(day)
+        ? " is-important"
+        : day === 25
+          ? " is-christmas"
+          : day >= 26 && day <= 31
+            ? " is-evil"
+            : "";
+      button.className = "day-tile" + dayStyle + (revealed ? " is-revealed" : available ? " is-unlocked" : "");
       button.setAttribute("aria-label", revealed
         ? "December " + day + ", revealed reward: " + entry.title
         : "December " + day + (available ? ", unlocked but unopened" : ", locked"));
