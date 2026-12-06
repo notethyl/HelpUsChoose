@@ -82,6 +82,17 @@ A day can omit the `challenge` property (or set it to `null`) to use the normal 
 
 Challenges are a casual puzzle gate, not secure authentication: the challenge answers are included in the public calendar JSON and can be inspected by anyone who knows how to view the site's files.
 
+### Day 12 runner and global high scores
+
+- The first Day 12 run ends when the player reaches the configured target score and reveals the reward.
+- The revealed reward includes **Play Again?**, which starts an endless high-score run.
+- Endless runs continue until Scout hits an obstacle. The player enters a leaderboard name after their first run; the name is remembered in that browser.
+- Each browser has a persistent player ID. The server stores that player's best score in D1, and the game displays the global top ten.
+- The high-score table is shared across visitors. Clearing browser storage or switching browsers creates a new player identity.
+- The leaderboard is a casual public scoreboard, not cheat-proof authentication.
+
+The `runner_highscores` table is created by the `0002_runner_highscores.sql` migration. The deploy script applies pending remote D1 migrations before publishing the Worker. Fake leaderboard entries can be added as separate rows in a later migration.
+
 ## Site icon and font
 
 Upload these two files directly into the **`public/`** folder:
@@ -123,9 +134,8 @@ The Worker serves the files in `public/`, handles the voting API in `src/index.j
 1. Create a D1 database named `game-night-votes` in Cloudflare, or run `npx wrangler d1 create game-night-votes`.
 2. Copy the database ID into `wrangler.jsonc`, replacing `REPLACE_WITH_D1_DATABASE_ID`.
 3. Install dependencies with `npm install`.
-4. Apply the production schema with `npm run db:remote`.
-5. In Cloudflare Workers & Pages, create a Worker from the GitHub repository `notethyl/HelpUsChoose`.
-6. Set the Worker name to `help-us-choose` to match `wrangler.jsonc`. Set the deploy command to `npm run deploy`. No frontend build step is required.
-7. Deploy. Subsequent pushes to the connected branch can trigger automatic deployments.
+4. In Cloudflare Workers & Pages, create a Worker from the GitHub repository `notethyl/HelpUsChoose`.
+5. Set the Worker name to `help-us-choose` to match `wrangler.jsonc`. Set the deploy command to `npm run deploy`. No frontend build step is required.
+6. The deploy script applies pending remote D1 migrations before publishing the Worker. Subsequent pushes to the connected branch can trigger automatic deployments.
 
 Cloudflare's current guides: [GitHub integration](https://developers.cloudflare.com/workers/ci-cd/builds/git-integration/github-integration/) and [D1 setup](https://developers.cloudflare.com/d1/get-started/).
