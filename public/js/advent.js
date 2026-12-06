@@ -9,6 +9,7 @@
   const challengePanel = document.getElementById("challenge");
   const challengeForm = document.getElementById("challenge-form");
   const challengeQuestion = document.getElementById("challenge-question");
+  const challengeTitle = document.getElementById("challenge-title");
   const challengeAnswer = document.getElementById("challenge-answer");
   const message = document.getElementById("response-message");
   const revealedStorageKey = "help-us-choose-advent-revealed";
@@ -73,6 +74,9 @@
     const entry = days.get(day) || { day, unlocked: false };
     const available = isUnlocked(entry);
     const revealed = available && revealedDays.has(day);
+    const challengeForDay = getChallenge(entry);
+    challengeTitle.hidden = !(challengeForDay && entry.title && !revealed);
+    challengeTitle.textContent = challengeTitle.hidden ? "" : entry.title;
 
     document.getElementById("dialog-day").textContent = String(day).padStart(2, "0");
     document.getElementById("dialog-kicker").textContent = "";
@@ -133,6 +137,8 @@
 
   function showReward(entry) {
     const day = Number(entry.day);
+    challengeTitle.hidden = true;
+    challengeTitle.textContent = "";
     revealedDays.add(day);
     saveRevealedDays();
 
