@@ -4,6 +4,7 @@
   const nameInput = document.querySelector("#voter-name");
   const submitButton = document.querySelector("#submit-button");
   const message = document.querySelector("#form-message");
+  const globalResetButton = document.querySelector("#global-reset-button");
   const positiveCount = document.querySelector("#positive-count");
   const negativeCount = document.querySelector("#negative-count");
   const votes = new Map();
@@ -159,6 +160,26 @@
       message.textContent = error.message;
       submitButton.disabled = false;
       submitButton.innerHTML = 'Submit vote <span aria-hidden="true">→</span>';
+    }
+  });
+
+  globalResetButton.addEventListener("click", async () => {
+    const confirmed = window.confirm(
+      "This will permanently erase every submitted vote for everyone. This cannot be undone. Continue?"
+    );
+    if (!confirmed) return;
+
+    globalResetButton.disabled = true;
+    globalResetButton.textContent = "Clearing all votes…";
+
+    try {
+      await GameNight.request("/api/votes", { method: "DELETE" });
+      window.alert("All submitted votes have been cleared.");
+      window.location.reload();
+    } catch (error) {
+      window.alert(error.message);
+      globalResetButton.disabled = false;
+      globalResetButton.textContent = "Reset all votes";
     }
   });
 
