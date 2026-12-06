@@ -77,10 +77,10 @@
     },
     {
       "day": 6,
-      "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "unlocked": true,
+      "icon": "assets/day6.png",
+      "title": "Backpack Expanders x3",
+      "description": "Yesterdays quiz was rigged. (H)ope you feel good (a)bout that. (H)ave fun tommorow, big rew(a)rds!."
     },
     {
       "day": 7,
