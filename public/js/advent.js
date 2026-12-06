@@ -22,6 +22,20 @@
   const runnerStatus = document.getElementById("runner-status");
   const runnerRetry = document.getElementById("runner-retry");
   const revealedStorageKey = "help-us-choose-advent-revealed";
+  const devModeStorageKey = "help-us-choose-advent-dev-mode";
+  let devMode = false;
+
+  try {
+    devMode = localStorage.getItem(devModeStorageKey) === "true";
+  } catch {
+    devMode = false;
+  }
+
+  const devModeIndicator = document.createElement("p");
+  devModeIndicator.className = "dev-mode-indicator";
+  devModeIndicator.textContent = "DEVELOPER MODE";
+  devModeIndicator.hidden = !devMode;
+  document.querySelector(".calendar-header").appendChild(devModeIndicator);
 
   const runnerImages = {
     player: loadImage("/assets/Scout.png"),
@@ -85,7 +99,7 @@
   }
 
   function isUnlocked(entry) {
-    return entry?.unlocked === true && Boolean(entry.title && entry.description && entry.icon);
+    return devMode || (entry?.unlocked === true && Boolean(entry.title && entry.description && entry.icon));
   }
 
   function getRunnerConfig(entry) {
@@ -575,6 +589,32 @@
   });
 
   window.addEventListener("keydown", event => {
+    const target = event.target;
+    const isTyping = target instanceof HTMLElement &&
+      (target.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName));
+
+    if (
+      !dialog.open &&
+      !isTyping &&
+      event.ctrlKey &&
+      event.altKey &&
+      event.shiftKey &&
+      event.code === "KeyD"
+    ) {
+      event.preventDefault();
+      devMode = !devMode;
+      devModeIndicator.hidden = !devMode;
+
+      try {
+        localStorage.setItem(devModeStorageKey, String(devMode));
+      } catch {
+        // The mode still works for this page session if storage is unavailable.
+      }
+
+      renderCalendar();
+      return;
+    }
+
     if (runnerPanel.hidden) return;
     if (event.code === "Space" || event.code === "ArrowUp") {
       event.preventDefault();
