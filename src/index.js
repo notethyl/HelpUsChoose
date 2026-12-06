@@ -127,7 +127,7 @@ async function ensureRunnerLeaderboard(env) {
   try {
     await env.DB.prepare(`
       INSERT OR IGNORE INTO runner_leaderboard (player_id, name, score, updated_at)
-      SELECT player_id, name, score, updated_at FROM runner_leaderboard
+      SELECT player_id, name, score, updated_at FROM runner_highscores
     `).run();
   } catch {
     // Older deployments may not have the original table yet.
@@ -191,7 +191,7 @@ async function saveRunnerHighscore(request, env) {
       name = excluded.name,
       score = excluded.score,
       updated_at = excluded.updated_at
-    WHERE excluded.score > runner_highscores.score
+    WHERE excluded.score > runner_leaderboard.score
   `).bind(playerId, name, score, now).run();
 
   const personal = await env.DB.prepare(
