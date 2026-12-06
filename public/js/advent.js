@@ -574,8 +574,17 @@
     }
 
     const challenge = getChallenge(entry);
-    if (challenge) showChallenge(challenge);
-    else showReward(entry);
+    if (challenge) {
+      showChallenge(challenge);
+      return;
+    }
+
+    if (devMode && !entry.title && !entry.description && !entry.icon) {
+      message.textContent = "DEV MODE: No reward has been configured for this day yet.";
+      return;
+    }
+
+    showReward(entry);
   });
 
   runnerRetry.addEventListener("click", () => {
