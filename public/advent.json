@@ -148,7 +148,7 @@
       "description": "Google Dinosaur developers built the game to run for roughly 17 million years! matching how long the Tyrannosaurus Rex existed on earth.",
       "game": {
         "type": "tf2-runner",
-        "targetScore": 1000
+        "targetScore": 2000
       }
     },
     {
