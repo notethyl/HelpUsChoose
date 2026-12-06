@@ -284,7 +284,7 @@
       runnerHighscoreList.replaceChildren();
       const item = document.createElement("li");
       item.className = "runner-highscore-empty";
-      item.textContent = "High scores could not be loaded.";
+      item.textContent = "High scores could not be loaded: " + error.message;
       runnerHighscoreList.append(item);
     }
   }
