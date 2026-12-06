@@ -99,7 +99,8 @@ The filenames and paths are case-sensitive. No HTML or CSS edits are needed afte
 - Results show the collected submissions and who voted for or against each visible game.
 - The results toggle controls whether opposing votes are subtracted. With it enabled, the chart score is `max(0, positive votes - negative votes)`.
 - Games with a displayed score of zero are omitted from the chart.
-- Reset removes the current browser profile's submission and returns to selection.
+- Reset on the results page removes only the current browser profile's submission.
+- The **Reset all votes** control on the main selection page clears every saved submission for everyone after a confirmation. It is available to anyone who can visit the page, so use it only when the group is ready to start a fresh round.
 
 The browser ID is stored in local storage. This is suitable for a casual group poll, but it is not account authentication: clearing browser storage or using another browser profile creates another voting identity. Names and votes are visible to anyone who can open the results page.
 
