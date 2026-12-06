@@ -97,10 +97,14 @@ async function resetAllVotes(env) {
 async function getRunnerHighscores(request, env) {
   const playerId = new URL(request.url).searchParams.get("playerId");
   const result = await env.DB.prepare(`
-    SELECT name, score
+    SELECT player_id, name, score
     FROM runner_highscores
-    ORDER BY score DESC, updated_at ASC, name COLLATE NOCASE ASC
-    LIMIT 10
+    ORDER BY
+      CASE WHEN player_id = 'seed-scout' THEN 0 ELSE 1 END ASC,
+      score DESC,
+      updated_at ASC,
+      name COLLATE NOCASE ASC
+    LIMIT 20
   `).all();
 
   let personalBest = 0;
