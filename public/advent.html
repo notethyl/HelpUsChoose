@@ -25,11 +25,21 @@
       <h2 id="dialog-day">01</h2>
       <p class="challenge-title" id="challenge-title" hidden aria-hidden="true"></p>
       <section class="runner-game" id="runner-game" hidden aria-label="Scout versus Hoovy">
-        <canvas id="runner-canvas" width="960" height="540" tabindex="0" aria-label="Jump over Hoovy obstacles to reach the target score"></canvas>
+        <canvas id="runner-canvas" width="960" height="540" tabindex="0" aria-label="Jump over Hoovy obstacles to reach the target score or set a high score"></canvas>
         <div class="runner-footer">
           <p class="runner-status" id="runner-status" aria-live="polite">SPACE / UP / TAP TO JUMP</p>
           <button class="action-button primary" id="runner-retry" type="button" hidden>Try again.</button>
         </div>
+        <form class="runner-name-form" id="runner-name-form" hidden>
+          <label for="runner-player-name">Name for the leaderboard</label>
+          <input id="runner-player-name" name="name" type="text" maxlength="24" autocomplete="nickname" placeholder="Enter your name" required>
+          <button class="action-button primary" id="runner-score-submit" type="submit">Save score</button>
+        </form>
+        <p class="runner-score-message" id="runner-score-message" aria-live="polite"></p>
+        <section class="runner-leaderboard" id="runner-leaderboard" hidden aria-label="Global high scores">
+          <h3>High Scores</h3>
+          <ol class="runner-highscore-list" id="runner-highscore-list"></ol>
+        </section>
       </section>
       <section class="challenge" id="challenge" hidden aria-labelledby="challenge-question">
         <p class="challenge-question" id="challenge-question"></p>
@@ -43,6 +53,7 @@
         <div class="reward-icon" id="reward-icon"></div>
         <h3 id="reward-title"></h3>
         <p id="reward-description"></p>
+        <button class="action-button primary runner-replay" id="runner-replay" type="button" hidden>Play Again?</button>
       </div>
       <p class="response-message" id="response-message" role="status" aria-live="polite"></p>
       <div class="dialog-actions">
