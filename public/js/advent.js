@@ -1,6 +1,10 @@
 (() => {
   const grid = document.getElementById("calendar-grid");
   const dialog = document.getElementById("day-dialog");
+  const dialogContent = dialog.querySelector(".dialog-content");
+  const dialogActions = document.querySelector(".dialog-actions");
+  const dialogDay = document.getElementById("dialog-day");
+  const dialogKicker = document.getElementById("dialog-kicker");
   const closeButton = document.getElementById("close-day");
   const closeSecondaryButton = document.getElementById("close-day-secondary");
   const unlockButton = document.getElementById("unlock-day");
@@ -12,7 +16,28 @@
   const challengeTitle = document.getElementById("challenge-title");
   const challengeAnswer = document.getElementById("challenge-answer");
   const message = document.getElementById("response-message");
+  const runnerPanel = document.getElementById("runner-game");
+  const runnerCanvas = document.getElementById("runner-canvas");
+  const runnerContext = runnerCanvas.getContext("2d");
+  const runnerStatus = document.getElementById("runner-status");
+  const runnerRetry = document.getElementById("runner-retry");
   const revealedStorageKey = "help-us-choose-advent-revealed";
+
+  const runnerImages = {
+    player: loadImage("/assets/Scout.png"),
+    obstacle: loadImage("/assets/Hoovy.png"),
+    ground: loadImage("/assets/ground.png"),
+    background: loadImage("/assets/879d5517eb7c548f247c2cee5174e0e4.png")
+  };
+
+  const runnerAssetsReady = Promise.all(Object.values(runnerImages).map(image => new Promise(resolve => {
+    if (image.complete) {
+      resolve(image.naturalWidth > 0);
+      return;
+    }
+    image.addEventListener("load", () => resolve(true), { once: true });
+    image.addEventListener("error", () => resolve(false), { once: true });
+  })));
 
   const lockSvg = broken => broken
     ? '<svg viewBox="0 0 64 72" fill="none" aria-hidden="true"><path d="M18 31v-9C18 10 25 4 34 4c8 0 14 5 15 13" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m44 5 8 10-11 5" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="29" width="48" height="38" rx="4" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="3"/><path d="m33 39-8 10 8 3-5 9 13-14-8-2 5-6" fill="currentColor"/></svg>'
@@ -20,12 +45,23 @@
 
   let days = new Map();
   let revealedDays = new Set();
+  let runnerFrame = 0;
+  let runnerRunning = false;
+  let runnerEntry = null;
+  let runnerConfig = null;
+  let runnerState = null;
 
   try {
     const saved = JSON.parse(localStorage.getItem(revealedStorageKey) || "[]");
     if (Array.isArray(saved)) revealedDays = new Set(saved.map(Number).filter(day => day >= 1 && day <= 31));
   } catch {
     revealedDays = new Set();
+  }
+
+  function loadImage(source) {
+    const image = new Image();
+    image.src = source;
+    return image;
   }
 
   function saveRevealedDays() {
@@ -38,6 +74,19 @@
 
   function isUnlocked(entry) {
     return entry?.unlocked === true && Boolean(entry.title && entry.description && entry.icon);
+  }
+
+  function getRunnerConfig(entry) {
+    const game = entry?.game;
+    if (!game || game.type !== "tf2-runner") return null;
+
+    return {
+      targetScore: Math.max(100, Math.min(5000, Number(game.targetScore) || 1000))
+    };
+  }
+
+  function isRevealed(entry, day) {
+    return revealedDays.has(day) && (isUnlocked(entry) || Boolean(getRunnerConfig(entry)));
   }
 
   function getChallenge(entry) {
@@ -70,25 +119,48 @@
     }
   }
 
+  function stopRunnerMode() {
+    runnerRunning = false;
+    if (runnerFrame) cancelAnimationFrame(runnerFrame);
+    runnerFrame = 0;
+    runnerPanel.hidden = true;
+    runnerRetry.hidden = true;
+    dialogContent.classList.remove("is-game-active");
+    dialog.classList.remove("is-game-active");
+    dialogActions.hidden = false;
+    lockTarget.hidden = false;
+    dialogDay.hidden = false;
+    dialogKicker.hidden = false;
+    runnerEntry = null;
+    runnerConfig = null;
+    runnerState = null;
+  }
+
   function openDay(day) {
+    stopRunnerMode();
+
     const entry = days.get(day) || { day, unlocked: false };
     const available = isUnlocked(entry);
-    const revealed = available && revealedDays.has(day);
+    const game = getRunnerConfig(entry);
+    const revealed = isRevealed(entry, day);
     const challengeForDay = getChallenge(entry);
+
     challengeTitle.hidden = !(challengeForDay && entry.title && !revealed);
     challengeTitle.textContent = challengeTitle.hidden ? "" : entry.title;
-
-    document.getElementById("dialog-day").textContent = String(day).padStart(2, "0");
-    document.getElementById("dialog-kicker").textContent = "";
-    lockTarget.innerHTML = lockSvg(available);
-    lockTarget.classList.toggle("broken", available);
+    dialogDay.textContent = String(day).padStart(2, "0");
+    dialogKicker.textContent = "";
+    dialogDay.hidden = false;
+    dialogKicker.hidden = false;
+    lockTarget.hidden = false;
+    lockTarget.innerHTML = lockSvg(available || revealed);
+    lockTarget.classList.toggle("broken", available || revealed);
     reward.hidden = true;
     challengePanel.hidden = true;
     challengeAnswer.value = "";
     message.textContent = "";
     unlockButton.disabled = false;
     unlockButton.hidden = false;
-    unlockButton.textContent = "Unlock.";
+    unlockButton.textContent = game ? "Play." : "Unlock.";
     dialog.dataset.day = String(day);
 
     if (revealed) showReward(entry);
@@ -125,7 +197,7 @@
       const letter = document.createElement("span");
       letter.className = "secret-letter";
       letter.textContent = match[1];
-      letter.style.animationDelay = `${index * 1.35}s`;
+      letter.style.animationDelay = (index * 1.35) + "s";
       target.appendChild(letter);
 
       cursor = marker.lastIndex;
@@ -137,6 +209,7 @@
 
   function showReward(entry) {
     const day = Number(entry.day);
+    stopRunnerMode();
     challengeTitle.hidden = true;
     challengeTitle.textContent = "";
     revealedDays.add(day);
@@ -148,6 +221,7 @@
     challengePanel.hidden = true;
     reward.hidden = false;
     message.textContent = "";
+    lockTarget.hidden = false;
     lockTarget.innerHTML = lockSvg(true);
     lockTarget.classList.add("broken");
     unlockButton.textContent = "Unlocked.";
@@ -156,13 +230,235 @@
     renderCalendar();
   }
 
+  function startRunner(entry, config) {
+    stopRunnerMode();
+    runnerEntry = entry;
+    runnerConfig = config;
+    challengePanel.hidden = true;
+    challengeTitle.hidden = true;
+    reward.hidden = true;
+    message.textContent = "";
+    lockTarget.hidden = true;
+    dialogDay.hidden = true;
+    dialogKicker.hidden = true;
+    unlockButton.hidden = true;
+    dialogActions.hidden = true;
+    runnerPanel.hidden = false;
+    dialogContent.classList.add("is-game-active");
+    dialog.classList.add("is-game-active");
+    runnerRetry.hidden = true;
+    runnerStatus.textContent = "LOADING";
+    runnerCanvas.focus();
+
+    runnerAssetsReady.then(loaded => {
+      if (!runnerEntry || runnerEntry.day !== entry.day || runnerPanel.hidden) return;
+
+      if (!loaded) {
+        runnerStatus.textContent = "GAME ASSETS COULD NOT BE LOADED";
+        runnerRetry.hidden = false;
+        return;
+      }
+
+      runnerState = {
+        score: 0,
+        distance: 0,
+        elapsed: 0,
+        speed: 320,
+        groundOffset: 0,
+        spawnTimer: 1.15,
+        lastTime: 0,
+        groundY: 435,
+        player: {
+          x: 118,
+          y: 260,
+          width: 114,
+          height: 175,
+          velocityY: 0,
+          onGround: true
+        },
+        obstacles: []
+      };
+
+      runnerStatus.textContent = "SPACE / UP / TAP TO JUMP";
+      runnerRunning = true;
+      runnerFrame = requestAnimationFrame(runRunnerFrame);
+    });
+  }
+
+  function jumpRunner() {
+    if (!runnerRunning || !runnerState || !runnerState.player.onGround) return;
+    runnerState.player.velocityY = -760;
+    runnerState.player.onGround = false;
+  }
+
+  function updateRunner(delta) {
+    const state = runnerState;
+    const player = state.player;
+
+    state.elapsed += delta;
+    state.speed = 320 + Math.min(state.score * 0.065, 85);
+    state.distance += state.speed * delta;
+    state.score = Math.floor(state.distance / 5);
+    state.groundOffset = (state.groundOffset + state.speed * delta * 0.58) % 1200;
+
+    player.velocityY += 1900 * delta;
+    player.y += player.velocityY * delta;
+
+    const playerFloor = state.groundY - player.height;
+    if (player.y >= playerFloor) {
+      player.y = playerFloor;
+      player.velocityY = 0;
+      player.onGround = true;
+    }
+
+    state.spawnTimer -= delta;
+    if (state.spawnTimer <= 0) {
+      state.obstacles.push({
+        x: runnerCanvas.width + 35,
+        width: 78,
+        height: 129
+      });
+      state.spawnTimer = 1.35 + Math.random() * 0.68;
+    }
+
+    for (const obstacle of state.obstacles) {
+      obstacle.x -= state.speed * delta;
+      obstacle.y = state.groundY - obstacle.height;
+    }
+    state.obstacles = state.obstacles.filter(obstacle => obstacle.x + obstacle.width > -20);
+
+    const playerBox = {
+      left: player.x + 25,
+      right: player.x + player.width - 18,
+      top: player.y + 38,
+      bottom: player.y + player.height - 9
+    };
+
+    for (const obstacle of state.obstacles) {
+      const obstacleBox = {
+        left: obstacle.x + 12,
+        right: obstacle.x + obstacle.width - 12,
+        top: obstacle.y + 22,
+        bottom: obstacle.y + obstacle.height - 8
+      };
+
+      const collision = playerBox.left < obstacleBox.right &&
+        playerBox.right > obstacleBox.left &&
+        playerBox.top < obstacleBox.bottom &&
+        playerBox.bottom > obstacleBox.top;
+
+      if (collision) {
+        finishRunner(false);
+        return;
+      }
+    }
+
+    drawRunner();
+    if (state.score >= runnerConfig.targetScore) finishRunner(true);
+  }
+
+  function drawRunner() {
+    const ctx = runnerContext;
+    const state = runnerState;
+    const player = state.player;
+    const width = runnerCanvas.width;
+    const height = runnerCanvas.height;
+    const background = runnerImages.background;
+    const ground = runnerImages.ground;
+    const playerImage = runnerImages.player;
+    const obstacleImage = runnerImages.obstacle;
+
+    ctx.clearRect(0, 0, width, height);
+    if (background.complete && background.naturalWidth) {
+      ctx.drawImage(background, 0, 0, width, height);
+    } else {
+      ctx.fillStyle = "#55413a";
+      ctx.fillRect(0, 0, width, height);
+    }
+
+    ctx.fillStyle = "rgba(13, 12, 13, .24)";
+    ctx.fillRect(0, 365, width, 175);
+
+    const groundHeight = 110;
+    const cropY = 500;
+    const cropHeight = 175;
+    const tileWidth = ground.naturalWidth * (groundHeight / cropHeight);
+    const groundOffset = -(state.groundOffset % tileWidth);
+
+    if (ground.complete && ground.naturalWidth) {
+      for (let x = groundOffset; x < width; x += tileWidth) {
+        ctx.drawImage(
+          ground,
+          0, cropY, ground.naturalWidth, cropHeight,
+          x, state.groundY - 2, tileWidth, groundHeight
+        );
+      }
+    } else {
+      ctx.fillStyle = "#716b63";
+      ctx.fillRect(0, state.groundY, width, groundHeight);
+    }
+
+    ctx.fillStyle = "rgba(23, 19, 18, .75)";
+    ctx.fillRect(0, state.groundY + 93, width, height - state.groundY - 93);
+    ctx.fillStyle = "rgba(17, 15, 15, .65)";
+    ctx.fillRect(0, state.groundY - 3, width, 4);
+
+    for (const obstacle of state.obstacles) {
+      if (obstacleImage.complete && obstacleImage.naturalWidth) {
+        ctx.drawImage(obstacleImage, obstacle.x, obstacle.y, obstacle.width, obstacle.height);
+      }
+    }
+
+    if (playerImage.complete && playerImage.naturalWidth) {
+      const bob = player.onGround ? Math.sin(state.elapsed * 17) * 1.7 : 0;
+      ctx.drawImage(playerImage, player.x, player.y + bob, player.width, player.height);
+    }
+
+    ctx.fillStyle = "rgba(9, 9, 11, .72)";
+    ctx.fillRect(22, 18, 210, 76);
+    ctx.fillStyle = "#f1e8dc";
+    ctx.font = "bold 20px Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillText("SCORE  " + state.score, 40, 49);
+    ctx.fillStyle = "#d1a581";
+    ctx.font = "bold 16px Arial, sans-serif";
+    ctx.fillText("TARGET  " + runnerConfig.targetScore, 40, 76);
+  }
+
+  function runRunnerFrame(timestamp) {
+    if (!runnerRunning || !runnerState) return;
+
+    if (!runnerState.lastTime) runnerState.lastTime = timestamp;
+    const delta = Math.min((timestamp - runnerState.lastTime) / 1000, 0.04);
+    runnerState.lastTime = timestamp;
+
+    updateRunner(delta);
+    if (runnerRunning) runnerFrame = requestAnimationFrame(runRunnerFrame);
+  }
+
+  function finishRunner(won) {
+    if (!runnerRunning) return;
+
+    runnerRunning = false;
+    if (runnerFrame) cancelAnimationFrame(runnerFrame);
+    runnerFrame = 0;
+
+    if (won) {
+      showReward(runnerEntry);
+      return;
+    }
+
+    runnerStatus.textContent = "WIPED OUT  |  " + runnerState.score + " / " + runnerConfig.targetScore;
+    runnerRetry.hidden = false;
+  }
+
   function renderCalendar() {
     grid.innerHTML = "";
 
     for (let day = 1; day <= 31; day += 1) {
       const entry = days.get(day) || { day, unlocked: false };
       const available = isUnlocked(entry);
-      const revealed = available && revealedDays.has(day);
+      const revealed = isRevealed(entry, day);
       const button = document.createElement("button");
       button.type = "button";
       const dayStyle = [7, 14, 21].includes(day)
@@ -204,6 +500,13 @@
 
   unlockButton.addEventListener("click", () => {
     const entry = days.get(Number(dialog.dataset.day));
+    const game = getRunnerConfig(entry);
+
+    if (game) {
+      startRunner(entry, game);
+      return;
+    }
+
     if (!isUnlocked(entry)) {
       message.textContent = "Patience.";
       return;
@@ -212,6 +515,24 @@
     const challenge = getChallenge(entry);
     if (challenge) showChallenge(challenge);
     else showReward(entry);
+  });
+
+  runnerRetry.addEventListener("click", () => {
+    if (runnerEntry && runnerConfig) startRunner(runnerEntry, runnerConfig);
+  });
+
+  runnerCanvas.addEventListener("pointerdown", event => {
+    if (!runnerRunning) return;
+    event.preventDefault();
+    jumpRunner();
+  });
+
+  window.addEventListener("keydown", event => {
+    if (runnerPanel.hidden) return;
+    if (event.code === "Space" || event.code === "ArrowUp") {
+      event.preventDefault();
+      jumpRunner();
+    }
   });
 
   challengeForm.addEventListener("submit", event => {
@@ -231,6 +552,8 @@
   dialog.addEventListener("click", event => {
     if (event.target === dialog) dialog.close();
   });
+
+  dialog.addEventListener("close", stopRunnerMode);
 
   fetch("/advent.json", { cache: "no-store" })
     .then(response => {
