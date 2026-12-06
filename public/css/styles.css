@@ -324,6 +324,7 @@ h1 { margin-bottom: 8px; font-size: clamp(30px, 4vw, 42px); line-height: 1.1; le
 .reset-panel p { margin: 3px 0 0; color: var(--muted); font-size: 11px; }
 .secondary-button { min-height: 38px; border-color: rgba(216, 106, 112, .34); background: rgba(117, 44, 53, .12); color: #e3a1a5; white-space: nowrap; }
 .secondary-button:hover { border-color: rgba(216, 106, 112, .7); background: rgba(117, 44, 53, .22); }
+.global-reset-panel { margin-top: 24px; background: rgba(22, 35, 49, .58); }
 
 .site-header { position: relative; justify-content: center; }
 .header-link { position: absolute; right: 0; }
