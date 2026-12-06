@@ -289,6 +289,67 @@ h1 {
   pointer-events: none;
 }
 
+.day-dialog.is-game-active {
+  width: min(980px, calc(100% - 24px));
+}
+
+.dialog-content.is-game-active {
+  min-height: 0;
+  padding: 58px 22px 24px;
+}
+
+.dialog-content.is-game-active .large-lock,
+.dialog-content.is-game-active #dialog-kicker,
+.dialog-content.is-game-active #dialog-day {
+  display: none;
+}
+
+.dialog-content.is-game-active .response-message {
+  display: none;
+}
+
+.runner-game {
+  width: 100%;
+  margin: 0 auto;
+  animation: appear .25s ease both;
+}
+
+#runner-canvas {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  border: 1px solid rgba(156, 91, 69, .35);
+  background: #171719;
+  touch-action: manipulation;
+  outline: none;
+}
+
+#runner-canvas:focus-visible {
+  border-color: rgba(198, 142, 107, .75);
+}
+
+.runner-footer {
+  display: flex;
+  min-height: 44px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  padding-top: 10px;
+}
+
+.runner-status {
+  margin: 0;
+  color: #a5a3a0;
+  font-size: 12px;
+  letter-spacing: .12em;
+  text-align: left;
+}
+
+#runner-retry {
+  min-width: 120px;
+}
+
 .challenge, .reward {
   width: min(440px, 100%);
   margin-top: 32px;
@@ -430,6 +491,11 @@ h1 {
   .day-tile { min-height: 104px; }
   .day-number { font-size: 24px; }
   .dialog-content { min-height: 500px; padding: 58px 20px 30px; }
+  .day-dialog.is-game-active { width: calc(100% - 12px); }
+  .dialog-content.is-game-active { min-height: 0; padding: 54px 9px 14px; }
+  .runner-footer { align-items: flex-start; flex-direction: column; gap: 8px; }
+  .runner-status { text-align: center; width: 100%; }
+  #runner-retry { width: 100%; }
   .dialog-actions { width: 100%; flex-direction: column-reverse; }
   .action-button { width: 100%; }
 }
