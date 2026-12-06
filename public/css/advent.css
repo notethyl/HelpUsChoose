@@ -60,6 +60,7 @@ a { color: inherit; text-decoration: none; }
 .calendar-header {
   display: flex;
   min-height: 190px;
+  flex-direction: column;
   align-items: center;
   justify-content: center;
   padding-bottom: 24px;
