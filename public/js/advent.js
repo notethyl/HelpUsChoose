@@ -101,6 +101,35 @@
     challengeAnswer.focus();
   }
 
+  function renderRewardDescription(value) {
+    const target = document.getElementById("reward-description");
+    const source = String(value ?? "");
+    const marker = /\\(([A-Za-z])\\)/g;
+    const plainText = source.replace(marker, "$1");
+
+    target.replaceChildren();
+    target.setAttribute("aria-label", plainText);
+
+    let cursor = 0;
+    let index = 0;
+    let match;
+
+    while ((match = marker.exec(source)) !== null) {
+      target.appendChild(document.createTextNode(source.slice(cursor, match.index)));
+
+      const letter = document.createElement("span");
+      letter.className = "secret-letter";
+      letter.textContent = match[1];
+      letter.style.animationDelay = `${index * 1.35}s`;
+      target.appendChild(letter);
+
+      cursor = marker.lastIndex;
+      index += 1;
+    }
+
+    target.appendChild(document.createTextNode(source.slice(cursor)));
+  }
+
   function showReward(entry) {
     const day = Number(entry.day);
     revealedDays.add(day);
@@ -108,7 +137,7 @@
 
     setRewardIcon(document.getElementById("reward-icon"), entry.icon);
     document.getElementById("reward-title").textContent = entry.title;
-    document.getElementById("reward-description").textContent = entry.description;
+    renderRewardDescription(entry.description);
     challengePanel.hidden = true;
     reward.hidden = false;
     message.textContent = "";
