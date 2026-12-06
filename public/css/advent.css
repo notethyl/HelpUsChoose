@@ -441,6 +441,14 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.runner-highscore-list li.runner-highscore-empty {
+  display: block;
+  color: #858995;
+  text-align: center;
+}
+
+.runner-highscore-list li.runner-highscore-empty::before { content: none; }
+
 .runner-highscore-name {
   overflow: hidden;
   text-overflow: ellipsis;
