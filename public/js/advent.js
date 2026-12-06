@@ -21,8 +21,56 @@
   const runnerContext = runnerCanvas.getContext("2d");
   const runnerStatus = document.getElementById("runner-status");
   const runnerRetry = document.getElementById("runner-retry");
+  const runnerNameForm = document.getElementById("runner-name-form");
+  const runnerPlayerNameInput = document.getElementById("runner-player-name");
+  const runnerScoreSubmit = document.getElementById("runner-score-submit");
+  const runnerScoreMessage = document.getElementById("runner-score-message");
+  const runnerLeaderboard = document.getElementById("runner-leaderboard");
+  const runnerHighscoreList = document.getElementById("runner-highscore-list");
+  const runnerReplayButton = document.getElementById("runner-replay");
   const revealedStorageKey = "help-us-choose-advent-revealed";
   const devModeStorageKey = "help-us-choose-advent-dev-mode";
+  const runnerPlayerIdStorageKey = "help-us-choose-runner-player-id";
+  const runnerPlayerNameStorageKey = "help-us-choose-runner-player-name";
+  const runnerBestStorageKey = "help-us-choose-runner-personal-best";
+
+  function createRunnerPlayerId() {
+    if (typeof crypto !== "undefined" && typeof crypto.randomUUID === "function") {
+      return crypto.randomUUID();
+    }
+    return "xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx".replace(/[xy]/g, character => {
+      const random = Math.random() * 16 | 0;
+      return (character === "x" ? random : (random & 3 | 8)).toString(16);
+    });
+  }
+
+  function getRunnerPlayerId() {
+    try {
+      let playerId = localStorage.getItem(runnerPlayerIdStorageKey);
+      if (!/^[0-9a-f-]{36}$/i.test(playerId || "")) {
+        playerId = createRunnerPlayerId();
+        localStorage.setItem(runnerPlayerIdStorageKey, playerId);
+      }
+      return playerId;
+    } catch {
+      return createRunnerPlayerId();
+    }
+  }
+
+  const runnerPlayerId = getRunnerPlayerId();
+  let runnerPlayerName = "";
+  let runnerPersonalBest = 0;
+
+  try {
+    runnerPlayerName = (localStorage.getItem(runnerPlayerNameStorageKey) || "").trim();
+    runnerPersonalBest = Math.max(0, Number(localStorage.getItem(runnerBestStorageKey)) || 0);
+  } catch {
+    runnerPlayerName = "";
+    runnerPersonalBest = 0;
+  }
+
+  let runnerPendingScore = 0;
+  let runnerHighscores = [];
   let devMode = false;
 
   try {
@@ -76,6 +124,7 @@
   let runnerEntry = null;
   let runnerConfig = null;
   let runnerState = null;
+  let runnerMode = "challenge";
 
   try {
     const saved = JSON.parse(localStorage.getItem(revealedStorageKey) || "[]");
@@ -175,6 +224,105 @@
     }
   }
 
+  async function runnerRequest(path, options = {}) {
+    const headers = { ...(options.headers || {}) };
+    if (options.body) headers["content-type"] = "application/json";
+
+    const response = await fetch(path, { ...options, headers });
+    const payload = await response.json().catch(() => ({}));
+    if (!response.ok) throw new Error(payload.error || "The high-score request could not be completed.");
+    return payload;
+  }
+
+  function renderRunnerHighscores() {
+    runnerHighscoreList.replaceChildren();
+
+    if (!runnerHighscores.length) {
+      const empty = document.createElement("li");
+      empty.className = "runner-highscore-empty";
+      empty.textContent = "No scores have been recorded yet.";
+      runnerHighscoreList.append(empty);
+      return;
+    }
+
+    runnerHighscores.forEach(record => {
+      const item = document.createElement("li");
+      const name = document.createElement("span");
+      const score = document.createElement("strong");
+      name.className = "runner-highscore-name";
+      score.className = "runner-highscore-score";
+      name.textContent = record.name;
+      score.textContent = Number(record.score).toLocaleString();
+      item.append(name, score);
+      runnerHighscoreList.append(item);
+    });
+  }
+
+  async function loadRunnerHighscores() {
+    try {
+      const result = await runnerRequest(
+        "/api/runner/highscores?playerId=" + encodeURIComponent(runnerPlayerId)
+      );
+      runnerHighscores = Array.isArray(result.highscores) ? result.highscores : [];
+      runnerPersonalBest = Math.max(runnerPersonalBest, Number(result.personalBest) || 0);
+
+      try {
+        localStorage.setItem(runnerBestStorageKey, String(runnerPersonalBest));
+      } catch {
+        // The server remains the source of truth if local storage is unavailable.
+      }
+
+      renderRunnerHighscores();
+    } catch (error) {
+      runnerHighscoreList.replaceChildren();
+      const item = document.createElement("li");
+      item.className = "runner-highscore-empty";
+      item.textContent = "High scores could not be loaded.";
+      runnerHighscoreList.append(item);
+    }
+  }
+
+  async function submitRunnerHighscore(name) {
+    const cleanName = String(name || "").trim();
+    if (!cleanName || cleanName.length > 24 || runnerPendingScore < 1) return;
+
+    runnerScoreSubmit.disabled = true;
+    runnerScoreMessage.textContent = "Saving score…";
+
+    try {
+      const result = await runnerRequest("/api/runner/highscores", {
+        method: "POST",
+        body: JSON.stringify({
+          playerId: runnerPlayerId,
+          name: cleanName,
+          score: runnerPendingScore
+        })
+      });
+
+      runnerPlayerName = cleanName;
+      runnerPersonalBest = Math.max(runnerPersonalBest, Number(result.personalBest) || 0);
+
+      try {
+        localStorage.setItem(runnerPlayerNameStorageKey, runnerPlayerName);
+        localStorage.setItem(runnerBestStorageKey, String(runnerPersonalBest));
+      } catch {
+        // The score is still stored on the server for this player ID.
+      }
+
+      runnerNameForm.hidden = true;
+      runnerScoreMessage.textContent = "Saved. Your personal best is " + runnerPersonalBest.toLocaleString() + ".";
+      runnerRetry.textContent = "Play again.";
+      runnerRetry.hidden = false;
+      await loadRunnerHighscores();
+    } catch (error) {
+      runnerScoreMessage.textContent = error.message;
+      runnerNameForm.hidden = false;
+      runnerPlayerNameInput.value = cleanName;
+      runnerScoreSubmit.disabled = false;
+      runnerPlayerNameInput.focus();
+    }
+  }
+
   function stopRunnerMode() {
     stopRunnerMusic();
     runnerRunning = false;
@@ -188,9 +336,14 @@
     lockTarget.hidden = false;
     dialogDay.hidden = false;
     dialogKicker.hidden = false;
+    runnerNameForm.hidden = true;
+    runnerLeaderboard.hidden = true;
+    runnerReplayButton.hidden = true;
+    runnerScoreMessage.textContent = "";
     runnerEntry = null;
     runnerConfig = null;
     runnerState = null;
+    runnerMode = "challenge";
   }
 
   function openDay(day) {
@@ -212,6 +365,7 @@
     lockTarget.innerHTML = lockSvg(available || revealed);
     lockTarget.classList.toggle("broken", available || revealed);
     reward.hidden = true;
+    runnerReplayButton.hidden = true;
     challengePanel.hidden = true;
     challengeAnswer.value = "";
     message.textContent = "";
@@ -266,6 +420,7 @@
 
   function showReward(entry) {
     const day = Number(entry.day);
+    const hasRunnerReplay = Boolean(getRunnerConfig(entry));
     stopRunnerMode();
     challengeTitle.hidden = true;
     challengeTitle.textContent = "";
@@ -275,6 +430,7 @@
     setRewardIcon(document.getElementById("reward-icon"), entry.icon);
     document.getElementById("reward-title").textContent = entry.title;
     renderRewardDescription(entry.description);
+    runnerReplayButton.hidden = !hasRunnerReplay;
     challengePanel.hidden = true;
     reward.hidden = false;
     message.textContent = "";
@@ -287,13 +443,19 @@
     renderCalendar();
   }
 
-  function startRunner(entry, config) {
+  function startRunner(entry, config, mode = "challenge") {
     stopRunnerMode();
     runnerEntry = entry;
     runnerConfig = config;
+    runnerMode = mode;
     challengePanel.hidden = true;
     challengeTitle.hidden = true;
     reward.hidden = true;
+    runnerReplayButton.hidden = true;
+    runnerNameForm.hidden = true;
+    runnerLeaderboard.hidden = mode !== "endless";
+    runnerScoreMessage.textContent = "";
+    runnerScoreSubmit.disabled = false;
     message.textContent = "";
     lockTarget.hidden = true;
     dialogDay.hidden = true;
@@ -304,8 +466,11 @@
     dialogContent.classList.add("is-game-active");
     dialog.classList.add("is-game-active");
     runnerRetry.hidden = true;
+    runnerRetry.textContent = mode === "endless" ? "Play again." : "Try again.";
     runnerStatus.textContent = "LOADING";
     runnerCanvas.focus();
+
+    if (mode === "endless") loadRunnerHighscores();
     startRunnerMusic();
 
     runnerAssetsReady.then(loaded => {
@@ -413,7 +578,7 @@
     }
 
     drawRunner();
-    if (state.score >= runnerConfig.targetScore) finishRunner(true);
+    if (runnerMode === "challenge" && state.score >= runnerConfig.targetScore) finishRunner(true);
   }
 
   function drawRunner() {
@@ -481,7 +646,13 @@
     ctx.fillText("SCORE  " + state.score, 40, 49);
     ctx.fillStyle = "#d1a581";
     ctx.font = "bold 16px Arial, sans-serif";
-    ctx.fillText("TARGET  " + runnerConfig.targetScore, 40, 76);
+    ctx.fillText(
+      runnerMode === "endless"
+        ? "BEST  " + runnerPersonalBest.toLocaleString()
+        : "TARGET  " + runnerConfig.targetScore,
+      40,
+      76
+    );
   }
 
   function runRunnerFrame(timestamp) {
@@ -505,11 +676,32 @@
     playRunnerEffect(won ? runnerAudio.win : runnerAudio.loss);
 
     if (won) {
-      showReward(runnerEntry);
+      const completedEntry = runnerEntry;
+      showReward(completedEntry);
       return;
     }
 
-    runnerStatus.textContent = "WIPED OUT  |  " + runnerState.score + " / " + runnerConfig.targetScore;
+    runnerStatus.textContent = runnerMode === "endless"
+      ? "WIPED OUT  |  " + runnerState.score.toLocaleString()
+      : "WIPED OUT  |  " + runnerState.score + " / " + runnerConfig.targetScore;
+
+    if (runnerMode === "endless") {
+      runnerPendingScore = runnerState.score;
+      runnerRetry.hidden = true;
+
+      if (runnerPlayerName) {
+        runnerNameForm.hidden = true;
+        submitRunnerHighscore(runnerPlayerName);
+      } else {
+        runnerNameForm.hidden = false;
+        runnerPlayerNameInput.value = "";
+        runnerScoreMessage.textContent = "Enter a name to join the global high-score list.";
+        runnerPlayerNameInput.focus();
+      }
+      return;
+    }
+
+    runnerRetry.textContent = "Try again.";
     runnerRetry.hidden = false;
   }
 
@@ -587,8 +779,22 @@
     showReward(entry);
   });
 
+  runnerReplayButton.addEventListener("click", () => {
+    const entry = days.get(12);
+    const config = getRunnerConfig(entry);
+    if (entry && config) startRunner(entry, config, "endless");
+  });
+
+  runnerNameForm.addEventListener("submit", event => {
+    event.preventDefault();
+    submitRunnerHighscore(runnerPlayerNameInput.value);
+  });
+
   runnerRetry.addEventListener("click", () => {
-    if (runnerEntry && runnerConfig) startRunner(runnerEntry, runnerConfig);
+    const entry = runnerEntry;
+    const config = runnerConfig;
+    const mode = runnerMode;
+    if (entry && config) startRunner(entry, config, mode);
   });
 
   runnerCanvas.addEventListener("pointerdown", event => {
