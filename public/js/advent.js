@@ -470,7 +470,14 @@
     runnerStatus.textContent = "LOADING";
     runnerCanvas.focus();
 
-    if (mode === "endless") loadRunnerHighscores();
+    if (mode === "endless") {
+      runnerHighscoreList.replaceChildren();
+      const loading = document.createElement("li");
+      loading.className = "runner-highscore-empty";
+      loading.textContent = "Loading scores…";
+      runnerHighscoreList.append(loading);
+      loadRunnerHighscores();
+    }
     startRunnerMusic();
 
     runnerAssetsReady.then(loaded => {
