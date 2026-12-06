@@ -85,6 +85,15 @@ async function resetVote(request, env) {
   return json({ deleted: true });
 }
 
+async function resetAllVotes(env) {
+  await env.DB.batch([
+    env.DB.prepare("DELETE FROM votes"),
+    env.DB.prepare("DELETE FROM voters")
+  ]);
+
+  return json({ deleted: true });
+}
+
 async function getResults(env) {
   const result = await env.DB.prepare(`
     SELECT voters.id, voters.name, votes.game_id, votes.value
@@ -116,6 +125,7 @@ export default {
       if (url.pathname === "/api/results" && request.method === "GET") return getResults(env);
       if (url.pathname === "/api/vote" && request.method === "POST") return saveVote(request, env);
       if (url.pathname === "/api/vote" && request.method === "DELETE") return resetVote(request, env);
+      if (url.pathname === "/api/votes" && request.method === "DELETE") return resetAllVotes(env);
       return json({ error: "Not found." }, 404);
     } catch {
       return json({ error: "The request could not be completed. Check the database setup and try again." }, 500);
