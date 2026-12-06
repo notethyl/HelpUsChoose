@@ -94,11 +94,59 @@ async function resetAllVotes(env) {
   return json({ deleted: true });
 }
 
+const runnerSeedScores = [
+  ["seed-hoovey", "Hoovey", 0],
+  ["seed-scout", "Scout", 0],
+  ["seed-binding", "Binding", 999999],
+  ["seed-boring-andy", "Boring Andy", 2000],
+  ["seed-badass-sniper-main", "Badass Sniper Main", 3400],
+  ["seed-quick-fix-medic", "Quick Fix Medic", 4000],
+  ["seed-stoner-engie", "Stoner Engie", 4200],
+  ["seed-tryhard-scunt", "Tryhard Scunt", 6666],
+  ["seed-secret-santa", "Secret Santa", 7000],
+  ["seed-case-addict-soldier", "Case Addict Soldier", 7777],
+  ["seed-probably-cheating-sniper", "Probably Cheating Sniper", 10000],
+  ["seed-gaben", "Gaben", 2]
+];
+
+async function ensureRunnerLeaderboard(env) {
+  await env.DB.prepare(`
+    CREATE TABLE IF NOT EXISTS runner_leaderboard (
+      player_id TEXT PRIMARY KEY,
+      name TEXT NOT NULL,
+      score INTEGER NOT NULL CHECK (score >= 0),
+      updated_at INTEGER NOT NULL
+    )
+  `).run();
+
+  await env.DB.prepare(`
+    CREATE INDEX IF NOT EXISTS runner_leaderboard_score_idx
+    ON runner_leaderboard(score DESC, updated_at ASC)
+  `).run();
+
+  try {
+    await env.DB.prepare(`
+      INSERT OR IGNORE INTO runner_leaderboard (player_id, name, score, updated_at)
+      SELECT player_id, name, score, updated_at FROM runner_leaderboard
+    `).run();
+  } catch {
+    // Older deployments may not have the original table yet.
+  }
+
+  await env.DB.batch(runnerSeedScores.map(([playerId, name, score]) =>
+    env.DB.prepare(`
+      INSERT OR IGNORE INTO runner_leaderboard (player_id, name, score, updated_at)
+      VALUES (?, ?, ?, 0)
+    `).bind(playerId, name, score)
+  ));
+}
+
 async function getRunnerHighscores(request, env) {
+  await ensureRunnerLeaderboard(env);
   const playerId = new URL(request.url).searchParams.get("playerId");
   const result = await env.DB.prepare(`
     SELECT player_id, name, score
-    FROM runner_highscores
+    FROM runner_leaderboard
     ORDER BY
       CASE WHEN player_id = 'seed-scout' THEN 0 ELSE 1 END ASC,
       score DESC,
@@ -110,7 +158,7 @@ async function getRunnerHighscores(request, env) {
   let personalBest = 0;
   if (validToken(playerId)) {
     const personal = await env.DB.prepare(
-      "SELECT score FROM runner_highscores WHERE player_id = ?"
+      "SELECT score FROM runner_leaderboard WHERE player_id = ?"
     ).bind(playerId).first();
     personalBest = personal?.score || 0;
   }
@@ -119,6 +167,7 @@ async function getRunnerHighscores(request, env) {
 }
 
 async function saveRunnerHighscore(request, env) {
+  await ensureRunnerLeaderboard(env);
   const body = await request.json();
   const playerId = body.playerId;
   const name = typeof body.name === "string" ? body.name.trim() : "";
@@ -136,7 +185,7 @@ async function saveRunnerHighscore(request, env) {
 
   const now = Math.floor(Date.now() / 1000);
   await env.DB.prepare(`
-    INSERT INTO runner_highscores (player_id, name, score, updated_at)
+    INSERT INTO runner_leaderboard (player_id, name, score, updated_at)
     VALUES (?, ?, ?, ?)
     ON CONFLICT(player_id) DO UPDATE SET
       name = excluded.name,
@@ -146,7 +195,7 @@ async function saveRunnerHighscore(request, env) {
   `).bind(playerId, name, score, now).run();
 
   const personal = await env.DB.prepare(
-    "SELECT name, score FROM runner_highscores WHERE player_id = ?"
+    "SELECT name, score FROM runner_leaderboard WHERE player_id = ?"
   ).bind(playerId).first();
 
   return json({ saved: true, personalBest: personal.score, name: personal.name });
@@ -187,7 +236,11 @@ export default {
       if (url.pathname === "/api/vote" && request.method === "DELETE") return resetVote(request, env);
       if (url.pathname === "/api/votes" && request.method === "DELETE") return resetAllVotes(env);
       return json({ error: "Not found." }, 404);
-    } catch {
+    } catch (error) {
+      console.error("Worker request failed:", error);
+      if (url.pathname.startsWith("/api/runner/highscores")) {
+        return json({ error: "Leaderboard database error: " + (error?.message || "Unknown error.") }, 500);
+      }
       return json({ error: "The request could not be completed. Check the database setup and try again." }, 500);
     }
   }
