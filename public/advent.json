@@ -85,9 +85,23 @@
     {
       "day": 7,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/day7.png",
+      "title": "The Schadenfreude",
+      "description": "Congrats on cracking the code, you smart cookie!",
+      "challenge": {
+        "question": "Day 6 has the code for you.",
+        "answer": "haha",
+        "acceptedAnswers": [
+          "haha",
+          "HaHa",
+          "Laugh",
+          "laugh",
+          "ha ha",
+          "Ha Ha",
+          "H a H a",
+          "h a h a"
+        ]
+      }
     },
     {
       "day": 8,
