@@ -94,6 +94,60 @@ async function resetAllVotes(env) {
   return json({ deleted: true });
 }
 
+async function getRunnerHighscores(request, env) {
+  const playerId = new URL(request.url).searchParams.get("playerId");
+  const result = await env.DB.prepare(`
+    SELECT name, score
+    FROM runner_highscores
+    ORDER BY score DESC, updated_at ASC, name COLLATE NOCASE ASC
+    LIMIT 10
+  `).all();
+
+  let personalBest = 0;
+  if (validToken(playerId)) {
+    const personal = await env.DB.prepare(
+      "SELECT score FROM runner_highscores WHERE player_id = ?"
+    ).bind(playerId).first();
+    personalBest = personal?.score || 0;
+  }
+
+  return json({ highscores: result.results, personalBest });
+}
+
+async function saveRunnerHighscore(request, env) {
+  const body = await request.json();
+  const playerId = body.playerId;
+  const name = typeof body.name === "string" ? body.name.trim() : "";
+  const score = body.score;
+
+  if (!validToken(playerId)) {
+    return json({ error: "Your high-score session is invalid. Refresh and try again." }, 400);
+  }
+  if (!name || name.length > 24) {
+    return json({ error: "Choose a name between 1 and 24 characters." }, 400);
+  }
+  if (!Number.isSafeInteger(score) || score < 1 || score > 1000000) {
+    return json({ error: "That score is not valid." }, 400);
+  }
+
+  const now = Math.floor(Date.now() / 1000);
+  await env.DB.prepare(`
+    INSERT INTO runner_highscores (player_id, name, score, updated_at)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT(player_id) DO UPDATE SET
+      name = excluded.name,
+      score = excluded.score,
+      updated_at = excluded.updated_at
+    WHERE excluded.score > runner_highscores.score
+  `).bind(playerId, name, score, now).run();
+
+  const personal = await env.DB.prepare(
+    "SELECT name, score FROM runner_highscores WHERE player_id = ?"
+  ).bind(playerId).first();
+
+  return json({ saved: true, personalBest: personal.score, name: personal.name });
+}
+
 async function getResults(env) {
   const result = await env.DB.prepare(`
     SELECT voters.id, voters.name, votes.game_id, votes.value
@@ -123,6 +177,8 @@ export default {
       }
       if (url.pathname === "/api/my-vote" && request.method === "GET") return getMyVote(request, env);
       if (url.pathname === "/api/results" && request.method === "GET") return getResults(env);
+      if (url.pathname === "/api/runner/highscores" && request.method === "GET") return getRunnerHighscores(request, env);
+      if (url.pathname === "/api/runner/highscores" && request.method === "POST") return saveRunnerHighscore(request, env);
       if (url.pathname === "/api/vote" && request.method === "POST") return saveVote(request, env);
       if (url.pathname === "/api/vote" && request.method === "DELETE") return resetVote(request, env);
       if (url.pathname === "/api/votes" && request.method === "DELETE") return resetAllVotes(env);
