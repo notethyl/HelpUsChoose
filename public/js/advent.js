@@ -30,6 +30,18 @@
     background: loadImage("/assets/879d5517eb7c548f247c2cee5174e0e4.png")
   };
 
+  const runnerAudio = {
+    loss: new Audio("/assets/Loss.wav"),
+    win: new Audio("/assets/Win.wav"),
+    background: new Audio("/assets/BGmus.mp3")
+  };
+
+  Object.values(runnerAudio).forEach(audio => {
+    audio.preload = "auto";
+  });
+  runnerAudio.background.loop = true;
+  runnerAudio.background.volume = 0.4;
+
   const runnerAssetsReady = Promise.all(Object.values(runnerImages).map(image => new Promise(resolve => {
     if (image.complete) {
       resolve(image.naturalWidth > 0);
@@ -119,7 +131,38 @@
     }
   }
 
+  function playRunnerEffect(audio) {
+    try {
+      audio.pause();
+      audio.currentTime = 0;
+      const playback = audio.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    } catch {
+      // Audio is optional if the browser or device blocks playback.
+    }
+  }
+
+  function startRunnerMusic() {
+    try {
+      runnerAudio.background.currentTime = 0;
+      const playback = runnerAudio.background.play();
+      if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    } catch {
+      // The game remains playable without background music.
+    }
+  }
+
+  function stopRunnerMusic() {
+    runnerAudio.background.pause();
+    try {
+      runnerAudio.background.currentTime = 0;
+    } catch {
+      // Ignore media reset errors during cleanup.
+    }
+  }
+
   function stopRunnerMode() {
+    stopRunnerMusic();
     runnerRunning = false;
     if (runnerFrame) cancelAnimationFrame(runnerFrame);
     runnerFrame = 0;
@@ -249,11 +292,13 @@
     runnerRetry.hidden = true;
     runnerStatus.textContent = "LOADING";
     runnerCanvas.focus();
+    startRunnerMusic();
 
     runnerAssetsReady.then(loaded => {
       if (!runnerEntry || runnerEntry.day !== entry.day || runnerPanel.hidden) return;
 
       if (!loaded) {
+        stopRunnerMusic();
         runnerStatus.textContent = "GAME ASSETS COULD NOT BE LOADED";
         runnerRetry.hidden = false;
         return;
@@ -442,6 +487,8 @@
     runnerRunning = false;
     if (runnerFrame) cancelAnimationFrame(runnerFrame);
     runnerFrame = 0;
+    stopRunnerMusic();
+    playRunnerEffect(won ? runnerAudio.win : runnerAudio.loss);
 
     if (won) {
       showReward(runnerEntry);
