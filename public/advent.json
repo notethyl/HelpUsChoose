@@ -143,9 +143,9 @@
     {
       "day": 12,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/day12.png",
+      "title": "The Boston Boarder",
+      "description": "Google Dinosaur developers built the game to run for roughly 17 million years! matching how long the Tyrannosaurus Rex existed on earth."
     },
     {
       "day": 13,
