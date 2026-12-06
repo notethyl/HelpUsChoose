@@ -278,6 +278,17 @@ h1 {
   letter-spacing: .08em;
 }
 
+.challenge-title {
+  margin: 24px 0 -12px;
+  color: #d2d2d7;
+  font-size: 18px;
+  letter-spacing: .08em;
+  filter: blur(7px);
+  opacity: .68;
+  user-select: none;
+  pointer-events: none;
+}
+
 .challenge, .reward {
   width: min(440px, 100%);
   margin-top: 32px;
