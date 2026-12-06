@@ -113,9 +113,18 @@
     {
       "day": 9,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/day9.png",
+      "title": "Strange Phlogistinator",
+      "description": "Fun Fact: The pyro's airblast was added 253 days after the pyro was!",
+      "challenge": {
+        "question": "What tf2 weapon allows the user to become invincible, crit boosted, knockback resistant, and badass, all at once?",
+        "answer": "Phlog",
+        "acceptedAnswers": [
+          "phlog",
+          "Phlogistinator",
+          "phlogistinator"
+        ]
+      }
     },
     {
       "day": 10,
