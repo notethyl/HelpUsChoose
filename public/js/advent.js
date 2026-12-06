@@ -104,8 +104,9 @@
   function renderRewardDescription(value) {
     const target = document.getElementById("reward-description");
     const source = String(value ?? "");
-    const marker = /\\(([A-Za-z])\\)/g;
+    const marker = /\(([A-Za-z])\)/g;
     const plainText = source.replace(marker, "$1");
+    marker.lastIndex = 0;
 
     target.replaceChildren();
     target.setAttribute("aria-label", plainText);
