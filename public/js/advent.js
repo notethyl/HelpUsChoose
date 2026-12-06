@@ -252,7 +252,14 @@
       name.className = "runner-highscore-name";
       score.className = "runner-highscore-score";
       name.textContent = record.name;
-      score.textContent = Number(record.score).toLocaleString();
+
+      if (record.player_id === "seed-scout") {
+        score.textContent = "Still going";
+        score.classList.add("runner-highscore-still-going");
+      } else {
+        score.textContent = Number(record.score).toLocaleString() + " points";
+      }
+
       item.append(name, score);
       runnerHighscoreList.append(item);
     });
