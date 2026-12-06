@@ -160,7 +160,7 @@
     message.textContent = "";
     unlockButton.disabled = false;
     unlockButton.hidden = false;
-    unlockButton.textContent = game ? "Play." : "Unlock.";
+    unlockButton.textContent = game && available ? "Play." : "Unlock.";
     dialog.dataset.day = String(day);
 
     if (revealed) showReward(entry);
@@ -502,13 +502,13 @@
     const entry = days.get(Number(dialog.dataset.day));
     const game = getRunnerConfig(entry);
 
-    if (game) {
-      startRunner(entry, game);
+    if (!isUnlocked(entry)) {
+      message.textContent = "Patience.";
       return;
     }
 
-    if (!isUnlocked(entry)) {
-      message.textContent = "Patience.";
+    if (game) {
+      startRunner(entry, game);
       return;
     }
 
