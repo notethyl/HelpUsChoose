@@ -346,7 +346,7 @@
 
   function jumpRunner() {
     if (!runnerRunning || !runnerState || !runnerState.player.onGround) return;
-    runnerState.player.velocityY = -760;
+    runnerState.player.velocityY = -810;
     runnerState.player.onGround = false;
   }
 
@@ -522,7 +522,7 @@
       const revealed = isRevealed(entry, day);
       const button = document.createElement("button");
       button.type = "button";
-      const dayStyle = [7, 14, 21].includes(day)
+      const dayStyle = [7, 12, 21].includes(day)
         ? " is-important"
         : day === 25
           ? " is-christmas"
