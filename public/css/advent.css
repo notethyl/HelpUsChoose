@@ -460,6 +460,12 @@ h1 {
   font-variant-numeric: tabular-nums;
 }
 
+.runner-highscore-score.runner-highscore-still-going {
+  color: #b9c3cf;
+  font-style: italic;
+  letter-spacing: .04em;
+}
+
 .runner-replay {
   margin-top: 22px;
 }
