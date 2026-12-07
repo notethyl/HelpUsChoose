@@ -84,7 +84,7 @@
     },
     {
       "day": 7,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "assets/day7.png",
       "title": "The Schadenfreude",
       "description": "Congrats on cracking the code, you smart cookie!",
