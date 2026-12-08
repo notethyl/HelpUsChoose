@@ -105,7 +105,7 @@
     },
     {
       "day": 8,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "assets/day8.png",
       "title": "Strange Cow Mangler 6000",
       "description": "Hope you got day 7 easily enough, it's only getting harder from here!"
