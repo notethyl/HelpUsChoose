@@ -112,7 +112,7 @@
     },
     {
       "day": 9,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "assets/day9.png",
       "title": "Strange Phlogistinator",
       "description": "Fun Fact: The pyro's airblast was added 253 days after the pyro was!",
