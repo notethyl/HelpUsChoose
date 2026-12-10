@@ -128,7 +128,7 @@
     },
     {
       "day": 10,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "assets/day10.png",
       "title": "Strange Stickybomb Launcher",
       "description": "Happy ten days! Are you ready for day 12?"
