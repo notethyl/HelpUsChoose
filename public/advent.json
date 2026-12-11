@@ -135,7 +135,7 @@
     },
     {
       "day": 11,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "assets/day11.png",
       "title": "Strange Scorch Shot",
       "description": "Now you can be the MOST ANNOYING little rat ever. (In tf2)"
