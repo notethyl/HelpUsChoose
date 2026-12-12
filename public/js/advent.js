@@ -728,7 +728,7 @@
       const revealed = isRevealed(entry, day);
       const button = document.createElement("button");
       button.type = "button";
-      const dayStyle = [7, 12, 21].includes(day)
+      const dayStyle = [7, 12, 17, 21].includes(day)
         ? " is-important"
         : day === 25
           ? " is-christmas"
