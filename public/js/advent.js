@@ -185,7 +185,9 @@
 
     if (/\.(png|jpe?g|gif|webp|svg)([?#].*)?$/i.test(iconValue)) {
       const image = document.createElement("img");
-      image.src = iconValue.startsWith("/") ? iconValue : "/" + iconValue.replace(/^\/+/, "");
+      image.src = /^https?:\/\//i.test(iconValue)
+        ? iconValue
+        : iconValue.startsWith("/") ? iconValue : "/" + iconValue.replace(/^\/+/, "");
       image.alt = "";
       image.decoding = "async";
       container.appendChild(image);
