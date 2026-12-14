@@ -160,8 +160,8 @@
     },
     {
       "day": 14,
-      "unlocked": false,
-      "icon": "https://community.steamstatic.com/economy/image/fWFc82js0fmoRAP-qOIPu5THSWqfSmTELLqcUywGkijVjZULUrsm1j-9xgEGegouSRLhsz1Xt8TnH_WJRuNVy49itMUB32JtklgoN7OzZTQxJFPEV_lfBa1irV-9C3Zr6sU6AdH457UBdvwbXdU",
+      "unlocked": true,
+      "icon": "assets/day14.png",
       "title": "MvM Ticket",
       "description": ".--. .-. . .--. .- .-. ."
     },
