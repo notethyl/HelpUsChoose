@@ -666,7 +666,7 @@ h1 {
   position: absolute;
   display: block;
   max-width: min(46vw, 480px);
-  color: #f2dce1;
+  color: #ff253f;
   font: 900 clamp(13px, 2vw, 27px)/1.08 monospace;
   letter-spacing: .055em;
   white-space: nowrap;

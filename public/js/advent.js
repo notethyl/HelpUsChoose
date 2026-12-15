@@ -814,7 +814,7 @@
       "I OBJECT I OBJECT I OBJECT"
     ];
 
-    const lineCount = 72;
+    const lineCount = 200;
     const width = window.innerWidth;
     const height = window.innerHeight;
     let nextLine = 0;
