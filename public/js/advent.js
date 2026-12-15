@@ -95,7 +95,8 @@
   const runnerAudio = {
     loss: new Audio("/assets/Loss.wav"),
     win: new Audio("/assets/Win.wav"),
-    background: new Audio("/assets/BGmus.mp3")
+    background: new Audio("/assets/BGmus.mp3"),
+    objector: new Audio("/assets/hellisreal.ogg")
   };
 
   Object.values(runnerAudio).forEach(audio => {
@@ -737,7 +738,7 @@
           : day >= 26 && day <= 31
             ? " is-evil"
             : "";
-      button.className = "day-tile" + dayStyle + (revealed ? " is-revealed" : available ? " is-unlocked" : "");
+      button.className = "day-tile" + (day === 15 ? " is-objector-day" : "") + dayStyle + (revealed ? " is-revealed" : available ? " is-unlocked" : "");
       button.setAttribute("aria-label", revealed
         ? "December " + day + ", revealed reward: " + entry.title
         : "December " + day + (available ? ", unlocked but unopened" : ", locked"));
@@ -767,6 +768,7 @@
   function triggerObjectorGlitch() {
     if (document.getElementById("objector-glitch-screen")) return;
 
+    playRunnerEffect(runnerAudio.objector);
     dialog.close();
 
     const overlay = document.createElement("div");

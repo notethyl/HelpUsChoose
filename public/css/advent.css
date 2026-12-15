@@ -621,6 +621,35 @@ h1 {
 }
 
 
+/* Day 15: replace the ordinary tile surface with the supplied texture. */
+.day-tile.is-objector-day {
+  border-color: rgba(174, 34, 49, .78);
+  background:
+    linear-gradient(rgba(5, 2, 5, .3), rgba(5, 2, 5, .48)),
+    url("/assets/day15replaced.png") center / cover no-repeat;
+  box-shadow: inset 0 0 26px rgba(150, 0, 24, .35), 0 0 13px rgba(105, 0, 18, .12);
+}
+
+.day-tile.is-objector-day .day-number {
+  color: #f1b1b7;
+  text-shadow: 0 0 8px rgba(255, 38, 64, .65);
+}
+
+.day-tile.is-objector-day .tile-lock {
+  color: #f17b88;
+  opacity: 1;
+  filter: drop-shadow(0 0 5px rgba(255, 28, 58, .9));
+}
+
+.day-tile.is-objector-day:hover,
+.day-tile.is-objector-day:focus-visible {
+  border-color: rgba(235, 70, 88, .95);
+  background:
+    linear-gradient(rgba(8, 2, 6, .18), rgba(8, 2, 6, .38)),
+    url("/assets/day15replaced.png") center / cover no-repeat;
+  box-shadow: inset 0 0 30px rgba(150, 0, 24, .45), 0 0 20px rgba(150, 0, 24, .24);
+}
+
 /* Day 15: the Objector interruption. */
 .objector-glitch-screen {
   position: fixed;
