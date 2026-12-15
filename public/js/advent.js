@@ -764,11 +764,86 @@
     }
   }
 
+  function triggerObjectorGlitch() {
+    if (document.getElementById("objector-glitch-screen")) return;
+
+    dialog.close();
+
+    const overlay = document.createElement("div");
+    overlay.id = "objector-glitch-screen";
+    overlay.className = "objector-glitch-screen";
+    overlay.setAttribute("aria-hidden", "true");
+
+    const messages = [
+      "I OBJECT.",
+      "NOT YOURS.",
+      "YOU WERE TOLD TO WAIT.",
+      "DO NOT TOUCH THIS.",
+      "NOT YET.",
+      "STOP.",
+      "PUT IT BACK.",
+      "WHY DID YOU OPEN IT?",
+      "I AM NOT FINISHED.",
+      "OBJECT.",
+      "THIS IS NOT FOR YOU.",
+      "NO. NO. NO.",
+      "CLOSE THE DOOR.",
+      "YOU WERE NOT INVITED.",
+      "DISCARD THE REQUEST.",
+      "I OBJECT. I OBJECT. I OBJECT."
+    ];
+
+    const reducedMotion = window.matchMedia &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const columns = 5;
+
+    for (let index = 0; index < 30; index += 1) {
+      const line = document.createElement("span");
+      const column = index % columns;
+      const row = Math.floor(index / columns);
+      const phrase = messages[(index * 7 + Math.floor(Math.random() * messages.length)) % messages.length];
+
+      line.className = "objector-glitch-line";
+      line.style.left = (2 + column * 19 + Math.random() * 5) + "vw";
+      line.style.top = (2 + row * 15 + Math.random() * 5) + "vh";
+      line.style.fontSize = (11 + Math.random() * 9) + "px";
+      line.style.transform = "rotate(" + (Math.random() * 4 - 2) + "deg)";
+      overlay.appendChild(line);
+
+      window.setTimeout(() => {
+        let position = 0;
+
+        function typeNextCharacter() {
+          line.textContent = phrase.slice(0, position + 1);
+          position += 1;
+
+          if (position < phrase.length) {
+            window.setTimeout(typeNextCharacter, reducedMotion ? 8 : 22 + Math.random() * 25);
+          }
+        }
+
+        typeNextCharacter();
+      }, index * (reducedMotion ? 25 : 62));
+    }
+
+    document.body.appendChild(overlay);
+    document.body.style.overflow = "hidden";
+
+    window.setTimeout(() => overlay.classList.add("is-resetting"), 3300);
+    window.setTimeout(() => window.location.reload(), 4300);
+  }
+
   closeButton.addEventListener("click", () => dialog.close());
   closeSecondaryButton.addEventListener("click", () => dialog.close());
 
   unlockButton.addEventListener("click", () => {
-    const entry = days.get(Number(dialog.dataset.day));
+    const day = Number(dialog.dataset.day);
+    if (day === 15) {
+      triggerObjectorGlitch();
+      return;
+    }
+
+    const entry = days.get(day);
     const game = getRunnerConfig(entry);
 
     if (!isUnlocked(entry)) {
