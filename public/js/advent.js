@@ -814,9 +814,11 @@
       "I OBJECT I OBJECT I OBJECT"
     ];
 
-    const lineCount = 500;
+    const lineCount = 350;
     const width = window.innerWidth;
     const height = window.innerHeight;
+    const spawnStart = performance.now();
+    const spawnDuration = 4250;
     let nextLine = 0;
 
     function addPhrase() {
@@ -849,21 +851,21 @@
       nextLine += 1;
     }
 
-    addPhrase();
-    addPhrase();
+    function spawnUntilReset() {
+      const elapsed = Math.min(performance.now() - spawnStart, spawnDuration);
+      const targetCount = Math.min(
+        lineCount,
+        2 + Math.floor((elapsed / spawnDuration) * (lineCount - 2))
+      );
 
-    const growthTimer = window.setInterval(() => {
-      addPhrase();
-      addPhrase();
-      addPhrase();
-      addPhrase();
-      addPhrase();
-      addPhrase();
-      addPhrase();
-      addPhrase();
+      while (nextLine < targetCount) addPhrase();
 
-      if (nextLine >= lineCount) window.clearInterval(growthTimer);
-    }, 45);
+      if (nextLine < lineCount) {
+        window.setTimeout(spawnUntilReset, 24);
+      }
+    }
+
+    spawnUntilReset();
 
     window.setTimeout(() => overlay.classList.add("is-resetting"), 3200);
     window.setTimeout(() => window.location.reload(), 4300);
