@@ -620,6 +620,61 @@ h1 {
   .action-button { width: 100%; }
 }
 
+
+/* Day 15: the Objector interruption. */
+.objector-glitch-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483647;
+  overflow: hidden;
+  background: rgba(2, 1, 4, .98);
+  cursor: wait;
+  user-select: none;
+}
+
+.objector-glitch-line {
+  position: absolute;
+  display: block;
+  max-width: 28vw;
+  color: #ddd5d9;
+  font: 700 clamp(10px, 1.45vw, 19px)/1.25 monospace;
+  letter-spacing: .08em;
+  text-shadow: 0 0 7px rgba(220, 35, 62, .7), 0 0 18px rgba(160, 12, 37, .5);
+  overflow-wrap: anywhere;
+  animation: objector-line-arrive .12s steps(2, end) both;
+}
+
+.objector-glitch-line::after {
+  content: "▌";
+  color: #f04460;
+  animation: objector-caret .55s steps(1, end) infinite;
+}
+
+.objector-glitch-screen.is-resetting {
+  background: #000;
+}
+
+.objector-glitch-screen.is-resetting .objector-glitch-line {
+  color: #f04460;
+  text-shadow: 0 0 9px rgba(255, 25, 55, .9), 0 0 24px rgba(150, 0, 25, .8);
+  animation: objector-flicker .1s steps(2, end) infinite;
+}
+
+@keyframes objector-line-arrive {
+  from { opacity: 0; filter: blur(4px); }
+  to { opacity: 1; filter: blur(0); }
+}
+
+@keyframes objector-caret {
+  0%, 48% { opacity: 1; }
+  49%, 100% { opacity: 0; }
+}
+
+@keyframes objector-flicker {
+  0%, 100% { opacity: 1; transform: translate(0, 0); }
+  50% { opacity: .55; transform: translate(1px, -1px); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; }
 }
