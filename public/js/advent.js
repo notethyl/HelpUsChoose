@@ -814,7 +814,7 @@
       "I OBJECT I OBJECT I OBJECT"
     ];
 
-    const lineCount = 200;
+    const lineCount = 500;
     const width = window.innerWidth;
     const height = window.innerHeight;
     let nextLine = 0;
@@ -856,9 +856,14 @@
       addPhrase();
       addPhrase();
       addPhrase();
+      addPhrase();
+      addPhrase();
+      addPhrase();
+      addPhrase();
+      addPhrase();
 
       if (nextLine >= lineCount) window.clearInterval(growthTimer);
-    }, 90);
+    }, 45);
 
     window.setTimeout(() => overlay.classList.add("is-resetting"), 3200);
     window.setTimeout(() => window.location.reload(), 4300);

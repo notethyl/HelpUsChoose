@@ -671,21 +671,20 @@ h1 {
   letter-spacing: .055em;
   white-space: nowrap;
   text-shadow: 0 0 5px rgba(255, 35, 62, .95), 0 0 16px rgba(160, 12, 37, .82);
-  animation: objector-frantic .075s steps(2, end) infinite;
+  animation: objector-frantic .055s steps(2, end) infinite;
 }
 
-
 .objector-glitch-screen.is-resetting .objector-glitch-line {
-  color: #ff536b;
-  text-shadow: 0 0 9px rgba(255, 25, 55, .98), 0 0 24px rgba(150, 0, 25, .9);
-  animation-duration: .045s;
+  animation-duration: .035s;
 }
 
 @keyframes objector-frantic {
   0%, 100% { opacity: 1; transform: translate(0, 0); }
-  25% { opacity: .72; transform: translate(var(--glitch-x), 0); }
-  50% { opacity: 1; transform: translate(0, var(--glitch-y)); }
-  75% { opacity: .82; transform: translate(calc(var(--glitch-x) * -1), 1px); }
+  18% { opacity: .08; transform: translate(var(--glitch-x), 0); }
+  36% { opacity: 1; transform: translate(0, var(--glitch-y)); }
+  54% { opacity: .18; transform: translate(calc(var(--glitch-x) * -1), 1px); }
+  72% { opacity: .95; transform: translate(var(--glitch-x), var(--glitch-y)); }
+  88% { opacity: .12; transform: translate(0, 0); }
 }
 
 @media (prefers-reduced-motion: reduce) {
