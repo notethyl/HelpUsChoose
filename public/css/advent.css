@@ -674,12 +674,6 @@ h1 {
   animation: objector-frantic .075s steps(2, end) infinite;
 }
 
-.objector-glitch-line::after {
-  content: "!";
-  color: #ff3655;
-  margin-left: .16em;
-  text-shadow: 0 0 8px rgba(255, 25, 55, .95);
-}
 
 .objector-glitch-screen.is-resetting .objector-glitch-line {
   color: #ff536b;

@@ -792,6 +792,8 @@
     overlay.id = "objector-glitch-screen";
     overlay.className = "objector-glitch-screen";
     overlay.setAttribute("aria-hidden", "true");
+    document.body.appendChild(overlay);
+    document.body.style.overflow = "hidden";
 
     const messages = [
       "I'M MORE",
@@ -815,26 +817,50 @@
     const lineCount = 72;
     const width = window.innerWidth;
     const height = window.innerHeight;
+    let nextLine = 0;
 
-    for (let index = 0; index < lineCount; index += 1) {
+    function addPhrase() {
+      if (nextLine >= lineCount) return;
+
       const line = document.createElement("span");
       const phrase = messages[Math.floor(Math.random() * messages.length)];
+      const maxLeft = Math.max(1, width - Math.min(260, width * 0.45));
 
       line.className = "objector-glitch-line";
-      line.textContent = phrase;
-      line.style.left = Math.floor(Math.random() * Math.max(1, width - 220)) + "px";
+      line.style.left = Math.floor(Math.random() * maxLeft) + "px";
       line.style.top = Math.floor(Math.random() * Math.max(1, height - 40)) + "px";
       line.style.fontSize = (12 + Math.random() * 22) + "px";
-      line.style.animationDelay = (Math.random() * 180) + "ms";
       line.style.setProperty("--glitch-x", (Math.random() * 12 - 6) + "px");
       line.style.setProperty("--glitch-y", (Math.random() * 10 - 5) + "px");
       overlay.appendChild(line);
+
+      let position = 0;
+
+      function typeNextCharacter() {
+        line.textContent = phrase.slice(0, position + 1);
+        position += 1;
+
+        if (position < phrase.length) {
+          window.setTimeout(typeNextCharacter, 14 + Math.random() * 22);
+        }
+      }
+
+      typeNextCharacter();
+      nextLine += 1;
     }
 
-    document.body.appendChild(overlay);
-    document.body.style.overflow = "hidden";
+    addPhrase();
+    addPhrase();
 
-    window.setTimeout(() => overlay.classList.add("is-resetting"), 2800);
+    const growthTimer = window.setInterval(() => {
+      addPhrase();
+      addPhrase();
+      addPhrase();
+
+      if (nextLine >= lineCount) window.clearInterval(growthTimer);
+    }, 90);
+
+    window.setTimeout(() => overlay.classList.add("is-resetting"), 3200);
     window.setTimeout(() => window.location.reload(), 4300);
   }
 
