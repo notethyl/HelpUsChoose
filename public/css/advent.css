@@ -621,7 +621,7 @@ h1 {
 }
 
 
-/* Day 15: replace the ordinary tile surface with the supplied texture. */
+/* Day 15: reveal the replacement texture after its first unlock attempt. */
 .day-tile.is-objector-day {
   border-color: rgba(174, 34, 49, .78);
   background:
@@ -656,52 +656,42 @@ h1 {
   inset: 0;
   z-index: 2147483647;
   overflow: hidden;
-  background: rgba(2, 1, 4, .98);
+  background: transparent;
   cursor: wait;
   user-select: none;
+  pointer-events: none;
 }
 
 .objector-glitch-line {
   position: absolute;
   display: block;
-  max-width: 28vw;
-  color: #ddd5d9;
-  font: 700 clamp(10px, 1.45vw, 19px)/1.25 monospace;
-  letter-spacing: .08em;
-  text-shadow: 0 0 7px rgba(220, 35, 62, .7), 0 0 18px rgba(160, 12, 37, .5);
-  overflow-wrap: anywhere;
-  animation: objector-line-arrive .12s steps(2, end) both;
+  max-width: min(46vw, 480px);
+  color: #f2dce1;
+  font: 900 clamp(13px, 2vw, 27px)/1.08 monospace;
+  letter-spacing: .055em;
+  white-space: nowrap;
+  text-shadow: 0 0 5px rgba(255, 35, 62, .95), 0 0 16px rgba(160, 12, 37, .82);
+  animation: objector-frantic .075s steps(2, end) infinite;
 }
 
 .objector-glitch-line::after {
-  content: "▌";
-  color: #f04460;
-  animation: objector-caret .55s steps(1, end) infinite;
-}
-
-.objector-glitch-screen.is-resetting {
-  background: #000;
+  content: "!";
+  color: #ff3655;
+  margin-left: .16em;
+  text-shadow: 0 0 8px rgba(255, 25, 55, .95);
 }
 
 .objector-glitch-screen.is-resetting .objector-glitch-line {
-  color: #f04460;
-  text-shadow: 0 0 9px rgba(255, 25, 55, .9), 0 0 24px rgba(150, 0, 25, .8);
-  animation: objector-flicker .1s steps(2, end) infinite;
+  color: #ff536b;
+  text-shadow: 0 0 9px rgba(255, 25, 55, .98), 0 0 24px rgba(150, 0, 25, .9);
+  animation-duration: .045s;
 }
 
-@keyframes objector-line-arrive {
-  from { opacity: 0; filter: blur(4px); }
-  to { opacity: 1; filter: blur(0); }
-}
-
-@keyframes objector-caret {
-  0%, 48% { opacity: 1; }
-  49%, 100% { opacity: 0; }
-}
-
-@keyframes objector-flicker {
+@keyframes objector-frantic {
   0%, 100% { opacity: 1; transform: translate(0, 0); }
-  50% { opacity: .55; transform: translate(1px, -1px); }
+  25% { opacity: .72; transform: translate(var(--glitch-x), 0); }
+  50% { opacity: 1; transform: translate(0, var(--glitch-y)); }
+  75% { opacity: .82; transform: translate(calc(var(--glitch-x) * -1), 1px); }
 }
 
 @media (prefers-reduced-motion: reduce) {

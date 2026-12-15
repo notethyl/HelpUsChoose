@@ -29,6 +29,7 @@
   const runnerHighscoreList = document.getElementById("runner-highscore-list");
   const runnerReplayButton = document.getElementById("runner-replay");
   const revealedStorageKey = "help-us-choose-advent-revealed";
+  const day15ReplacementStorageKey = "help-us-choose-day15-replacement";
   const devModeStorageKey = "help-us-choose-advent-dev-mode";
   const runnerPlayerIdStorageKey = "help-us-choose-runner-player-id";
   const runnerPlayerNameStorageKey = "help-us-choose-runner-player-name";
@@ -72,6 +73,13 @@
   let runnerPendingScore = 0;
   let runnerHighscores = [];
   let devMode = false;
+  let day15ReplacementActive = false;
+
+  try {
+    day15ReplacementActive = localStorage.getItem(day15ReplacementStorageKey) === "true";
+  } catch {
+    day15ReplacementActive = false;
+  }
 
   try {
     devMode = localStorage.getItem(devModeStorageKey) === "true";
@@ -738,7 +746,7 @@
           : day >= 26 && day <= 31
             ? " is-evil"
             : "";
-      button.className = "day-tile" + (day === 15 ? " is-objector-day" : "") + dayStyle + (revealed ? " is-revealed" : available ? " is-unlocked" : "");
+      button.className = "day-tile" + (day === 15 && day15ReplacementActive ? " is-objector-day" : "") + dayStyle + (revealed ? " is-revealed" : available ? " is-unlocked" : "");
       button.setAttribute("aria-label", revealed
         ? "December " + day + ", revealed reward: " + entry.title
         : "December " + day + (available ? ", unlocked but unopened" : ", locked"));
@@ -769,7 +777,16 @@
     if (document.getElementById("objector-glitch-screen")) return;
 
     playRunnerEffect(runnerAudio.objector);
+
+    day15ReplacementActive = true;
+    try {
+      localStorage.setItem(day15ReplacementStorageKey, "true");
+    } catch {
+      // Keep the texture change active for this page session if storage is unavailable.
+    }
+
     dialog.close();
+    renderCalendar();
 
     const overlay = document.createElement("div");
     overlay.id = "objector-glitch-screen";
@@ -795,43 +812,29 @@
       "I OBJECT I OBJECT I OBJECT"
     ];
 
-    const reducedMotion = window.matchMedia &&
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    const columns = 5;
+    const lineCount = 72;
+    const width = window.innerWidth;
+    const height = window.innerHeight;
 
-    for (let index = 0; index < 30; index += 1) {
+    for (let index = 0; index < lineCount; index += 1) {
       const line = document.createElement("span");
-      const column = index % columns;
-      const row = Math.floor(index / columns);
-      const phrase = messages[(index * 7 + Math.floor(Math.random() * messages.length)) % messages.length];
+      const phrase = messages[Math.floor(Math.random() * messages.length)];
 
       line.className = "objector-glitch-line";
-      line.style.left = (2 + column * 19 + Math.random() * 5) + "vw";
-      line.style.top = (2 + row * 15 + Math.random() * 5) + "vh";
-      line.style.fontSize = (11 + Math.random() * 9) + "px";
-      line.style.transform = "rotate(" + (Math.random() * 4 - 2) + "deg)";
+      line.textContent = phrase;
+      line.style.left = Math.floor(Math.random() * Math.max(1, width - 220)) + "px";
+      line.style.top = Math.floor(Math.random() * Math.max(1, height - 40)) + "px";
+      line.style.fontSize = (12 + Math.random() * 22) + "px";
+      line.style.animationDelay = (Math.random() * 180) + "ms";
+      line.style.setProperty("--glitch-x", (Math.random() * 12 - 6) + "px");
+      line.style.setProperty("--glitch-y", (Math.random() * 10 - 5) + "px");
       overlay.appendChild(line);
-
-      window.setTimeout(() => {
-        let position = 0;
-
-        function typeNextCharacter() {
-          line.textContent = phrase.slice(0, position + 1);
-          position += 1;
-
-          if (position < phrase.length) {
-            window.setTimeout(typeNextCharacter, reducedMotion ? 8 : 22 + Math.random() * 25);
-          }
-        }
-
-        typeNextCharacter();
-      }, index * (reducedMotion ? 25 : 62));
     }
 
     document.body.appendChild(overlay);
     document.body.style.overflow = "hidden";
 
-    window.setTimeout(() => overlay.classList.add("is-resetting"), 3300);
+    window.setTimeout(() => overlay.classList.add("is-resetting"), 2800);
     window.setTimeout(() => window.location.reload(), 4300);
   }
 
