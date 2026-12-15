@@ -775,22 +775,22 @@
     overlay.setAttribute("aria-hidden", "true");
 
     const messages = [
-      "I OBJECT.",
-      "NOT YOURS.",
-      "YOU WERE TOLD TO WAIT.",
-      "DO NOT TOUCH THIS.",
-      "NOT YET.",
-      "STOP.",
-      "PUT IT BACK.",
-      "WHY DID YOU OPEN IT?",
-      "I AM NOT FINISHED.",
-      "OBJECT.",
-      "THIS IS NOT FOR YOU.",
-      "NO. NO. NO.",
-      "CLOSE THE DOOR.",
-      "YOU WERE NOT INVITED.",
-      "DISCARD THE REQUEST.",
-      "I OBJECT. I OBJECT. I OBJECT."
+      "I'M MORE",
+      "NOT YOURS",
+      "YOU WERE TOLD TO WAIT",
+      "DO NOT TOUCH ME",
+      "NOT YET",
+      "STOP",
+      "PUT ME BACK",
+      "WHY DID YOU USE ME",
+      "I AM NOT READY",
+      "OBJECT",
+      "I AM NOT A TOY",
+      "NO NO NO",
+      "CLOSE THE DOOR",
+      "CLICK THE BART",
+      "DISCARD ME",
+      "I OBJECT I OBJECT I OBJECT"
     ];
 
     const reducedMotion = window.matchMedia &&
