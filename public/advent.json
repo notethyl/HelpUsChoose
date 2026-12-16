@@ -183,7 +183,9 @@
         "answer": "stupid toy",
         "acceptedAnswers": [
           "stupid toy"
-        ]
+        ],
+        "showTitle": false,
+        "showQuestion": false
       }
     },
     {

@@ -181,7 +181,7 @@
       .filter(answer => typeof answer === "string" && answer.trim())
       .map(normalizeAnswer);
 
-    return answers.length ? { question: challenge.question, answers } : null;
+    return answers.length ? { question: challenge.question, answers, showQuestion: challenge.showQuestion !== false } : null;
   }
 
   function normalizeAnswer(value) {
@@ -373,7 +373,7 @@
     const revealed = isRevealed(entry, day);
     const challengeForDay = getChallenge(entry);
 
-    challengeTitle.hidden = !(challengeForDay && entry.title && !revealed);
+    challengeTitle.hidden = !(challengeForDay && entry.title && !revealed && entry.challenge?.showTitle !== false);
     challengeTitle.textContent = challengeTitle.hidden ? "" : entry.title;
     dialogDay.textContent = String(day).padStart(2, "0");
     dialogKicker.textContent = "";
@@ -385,6 +385,7 @@
     reward.hidden = true;
     runnerReplayButton.hidden = true;
     challengePanel.hidden = true;
+    challengeQuestion.hidden = true;
     challengeAnswer.value = "";
     message.textContent = "";
     unlockButton.disabled = false;
@@ -398,6 +399,7 @@
 
   function showChallenge(challenge) {
     challengeQuestion.textContent = challenge.question;
+    challengeQuestion.hidden = !challenge.showQuestion;
     challengePanel.hidden = false;
     reward.hidden = true;
     unlockButton.hidden = true;
