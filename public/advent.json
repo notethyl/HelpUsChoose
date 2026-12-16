@@ -174,10 +174,17 @@
     },
     {
       "day": 16,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "https://steamcdn-a.akamaihd.net/apps/440/icons/decal_tool_large.3ca495464364cd165644f1f897b48a8471e7bab0.png",
       "title": "Decal Tool",
-      "description": "To discard"
+      "description": "To discard",
+      "challenge": {
+        "question": "According to the Objector, what is the Decal Tool?",
+        "answer": "stupid toy",
+        "acceptedAnswers": [
+          "stupid toy"
+        ]
+      }
     },
     {
       "day": 17,
