@@ -190,10 +190,17 @@
     },
     {
       "day": 17,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "https://media.steampowered.com/apps/440/icons/taunt_the_pooped_deck_large.70b11a3dabd7d07aeb17b961412ef03dc2c23591.png",
       "title": "Pooped Deck Taunt",
-      "description": "Haha wow that was weird"
+      "description": "Haha wow that was weird",
+      "challenge": {
+        "question": "Who is the third guest character in Fightmasters \"Deadpool Vs Peter Griffin Rap Battle:\"?",
+        "answer": "Goku",
+        "acceptedAnswers": [
+          "Goku"
+        ]
+      }
     },
     {
       "day": 18,
