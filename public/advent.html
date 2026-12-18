@@ -49,6 +49,29 @@
           <button class="action-button primary" type="submit">Submit</button>
         </form>
       </section>
+      <section class="piano-game" id="piano-game" hidden aria-label="Piano combination puzzle">
+        <p class="piano-instructions">Play notes using the keys or your computer keyboard.</p>
+        <div class="piano-keyboard" id="piano-keyboard" aria-label="One octave piano keyboard"></div>
+        <section class="piano-entry-area" aria-label="Entered notes">
+          <div class="piano-entry-heading">
+            <span>Sequence</span>
+            <span id="piano-note-count">0 notes</span>
+          </div>
+          <div class="piano-entry" id="piano-entry" aria-live="polite">
+            <span class="piano-entry-empty">Your notes will appear here.</span>
+          </div>
+        </section>
+        <div class="piano-controls">
+          <button class="action-button secondary" id="piano-undo" type="button">Undo</button>
+          <button class="action-button secondary" id="piano-clear" type="button">Clear</button>
+          <button class="action-button secondary" id="piano-replay" type="button" disabled>Play back</button>
+          <button class="action-button secondary" id="piano-hint-button" type="button" hidden>Hint</button>
+          <button class="action-button primary" id="piano-submit" type="button" disabled>Check sequence</button>
+        </div>
+        <p class="piano-hint" id="piano-hint" hidden></p>
+        <p class="piano-status" id="piano-status" role="status" aria-live="polite"></p>
+        <p class="piano-key-guide">Keyboard: A W S E D F T G Y H U J</p>
+      </section>
       <div class="reward" id="reward" hidden>
         <div class="reward-icon" id="reward-icon"></div>
         <h3 id="reward-title"></h3>

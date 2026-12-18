@@ -207,21 +207,36 @@
       "unlocked": false,
       "icon": "https://steamcdn-a.akamaihd.net/apps/440/icons/paintcan_large.1edacc7bb49aa804743edc3b8654c11179f01843.png",
       "title": "Paint Deep Purple",
-      "description": "Purble"
+      "description": "Purble",
+      "pianoPuzzle": {
+        "enabled": true,
+        "sequence": [],
+        "hint": ""
+      }
     },
     {
       "day": 19,
       "unlocked": false,
       "icon": "https://item.tf/images/paints/Paint_Can_7511618.png",
       "title": "Paint Indubititititly Green",
-      "description": "geen"
+      "description": "geen",
+      "pianoPuzzle": {
+        "enabled": true,
+        "sequence": [],
+        "hint": ""
+      }
     },
     {
       "day": 20,
       "unlocked": false,
       "icon": "https://item.tf/images/paints/Paint_Can_15185211.png",
       "title": "Paint Aussie Gold",
-      "description": "go l"
+      "description": "go l",
+      "pianoPuzzle": {
+        "enabled": true,
+        "sequence": [],
+        "hint": ""
+      }
     },
     {
       "day": 21,

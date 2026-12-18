@@ -15,6 +15,17 @@
   const challengeQuestion = document.getElementById("challenge-question");
   const challengeTitle = document.getElementById("challenge-title");
   const challengeAnswer = document.getElementById("challenge-answer");
+  const pianoPanel = document.getElementById("piano-game");
+  const pianoKeyboard = document.getElementById("piano-keyboard");
+  const pianoEntryDisplay = document.getElementById("piano-entry");
+  const pianoNoteCount = document.getElementById("piano-note-count");
+  const pianoStatus = document.getElementById("piano-status");
+  const pianoHint = document.getElementById("piano-hint");
+  const pianoHintButton = document.getElementById("piano-hint-button");
+  const pianoUndoButton = document.getElementById("piano-undo");
+  const pianoClearButton = document.getElementById("piano-clear");
+  const pianoReplayButton = document.getElementById("piano-replay");
+  const pianoSubmitButton = document.getElementById("piano-submit");
   const message = document.getElementById("response-message");
   const runnerPanel = document.getElementById("runner-game");
   const runnerCanvas = document.getElementById("runner-canvas");
@@ -134,6 +145,28 @@
   let runnerConfig = null;
   let runnerState = null;
   let runnerMode = "challenge";
+  let pianoEntry = null;
+  let pianoConfig = null;
+  let pianoSequence = [];
+  let pianoAudioContext = null;
+  let pianoHintVisible = false;
+
+  const pianoNotes = [
+    { name: "C", frequency: 261.63, key: "A", black: false },
+    { name: "C#", frequency: 277.18, key: "W", black: true, position: 14.2857 },
+    { name: "D", frequency: 293.66, key: "S", black: false },
+    { name: "D#", frequency: 311.13, key: "E", black: true, position: 28.5714 },
+    { name: "E", frequency: 329.63, key: "D", black: false },
+    { name: "F", frequency: 349.23, key: "F", black: false },
+    { name: "F#", frequency: 369.99, key: "T", black: true, position: 57.1429 },
+    { name: "G", frequency: 392.00, key: "G", black: false },
+    { name: "G#", frequency: 415.30, key: "Y", black: true, position: 71.4286 },
+    { name: "A", frequency: 440.00, key: "H", black: false },
+    { name: "A#", frequency: 466.16, key: "U", black: true, position: 85.7143 },
+    { name: "B", frequency: 493.88, key: "J", black: false }
+  ];
+  const pianoNotesByName = new Map(pianoNotes.map(note => [note.name, note]));
+  const pianoNotesByKey = new Map(pianoNotes.map(note => [note.key, note.name]));
 
   try {
     const saved = JSON.parse(localStorage.getItem(revealedStorageKey) || "[]");
@@ -170,7 +203,7 @@
   }
 
   function isRevealed(entry, day) {
-    return revealedDays.has(day) && (isUnlocked(entry) || Boolean(getRunnerConfig(entry)));
+    return revealedDays.has(day) && (isUnlocked(entry) || Boolean(getRunnerConfig(entry)) || Boolean(getPianoConfig(entry)));
   }
 
   function getChallenge(entry) {
@@ -186,6 +219,209 @@
 
   function normalizeAnswer(value) {
     return String(value ?? "").trim().replace(/\s+/g, " ").toLocaleLowerCase();
+  }
+
+  function normalizePianoNote(value) {
+    const note = String(value ?? "").trim()
+      .replace(/[0-9]/g, "")
+      .replace(/♯/g, "#")
+      .replace(/♭/g, "b")
+      .toUpperCase();
+    const flats = { DB: "C#", EB: "D#", GB: "F#", AB: "G#", BB: "A#" };
+    return flats[note] || note;
+  }
+
+  function getPianoConfig(entry) {
+    const puzzle = entry?.pianoPuzzle;
+    if (!puzzle || puzzle.enabled === false) return null;
+
+    const rawSequence = Array.isArray(puzzle.sequence)
+      ? puzzle.sequence
+      : typeof puzzle.sequence === "string"
+        ? puzzle.sequence.split(/[\\s,;]+/).filter(Boolean)
+        : [];
+    const sequence = rawSequence.map(normalizePianoNote);
+    const configured = sequence.length > 0 &&
+      sequence.length === rawSequence.length &&
+      sequence.every(note => pianoNotesByName.has(note));
+
+    return {
+      sequence,
+      configured,
+      hint: String(puzzle.hint ?? "").trim()
+    };
+  }
+
+  function buildPianoKeyboard() {
+    pianoKeyboard.replaceChildren();
+
+    pianoNotes.filter(note => !note.black).forEach(note => {
+      const key = createPianoKey(note);
+      key.classList.add("is-white");
+      pianoKeyboard.appendChild(key);
+    });
+
+    pianoNotes.filter(note => note.black).forEach(note => {
+      const key = createPianoKey(note);
+      key.classList.add("is-black");
+      key.style.left = note.position + "%";
+      pianoKeyboard.appendChild(key);
+    });
+  }
+
+  function createPianoKey(note) {
+    const button = document.createElement("button");
+    const noteLabel = document.createElement("span");
+    const keyboardLabel = document.createElement("span");
+
+    button.type = "button";
+    button.className = "piano-key";
+    button.dataset.note = note.name;
+    button.setAttribute("aria-label", note.name + " note, keyboard key " + note.key);
+    noteLabel.className = "piano-note-label";
+    noteLabel.textContent = note.name.replace("#", "♯");
+    keyboardLabel.className = "piano-shortcut";
+    keyboardLabel.textContent = note.key;
+    button.append(noteLabel, keyboardLabel);
+    button.addEventListener("click", () => pressPianoNote(note.name));
+    return button;
+  }
+
+  function playPianoTone(noteName) {
+    const note = pianoNotesByName.get(noteName);
+    if (!note) return;
+
+    try {
+      const AudioContextType = window.AudioContext || window.webkitAudioContext;
+      if (!AudioContextType) return;
+      if (!pianoAudioContext) pianoAudioContext = new AudioContextType();
+      if (pianoAudioContext.state === "suspended") pianoAudioContext.resume();
+
+      const oscillator = pianoAudioContext.createOscillator();
+      const gain = pianoAudioContext.createGain();
+      const now = pianoAudioContext.currentTime;
+
+      oscillator.type = "triangle";
+      oscillator.frequency.setValueAtTime(note.frequency, now);
+      gain.gain.setValueAtTime(0.0001, now);
+      gain.gain.exponentialRampToValueAtTime(0.16, now + 0.018);
+      gain.gain.exponentialRampToValueAtTime(0.0001, now + 0.42);
+      oscillator.connect(gain);
+      gain.connect(pianoAudioContext.destination);
+      oscillator.start(now);
+      oscillator.stop(now + 0.43);
+    } catch {
+      // The piano remains usable if Web Audio is unavailable.
+    }
+  }
+
+  function flashPianoKey(noteName) {
+    const key = Array.from(pianoKeyboard.querySelectorAll(".piano-key"))
+      .find(button => button.dataset.note === noteName);
+    if (!key) return;
+
+    key.classList.add("is-pressed");
+    window.setTimeout(() => key.classList.remove("is-pressed"), 150);
+  }
+
+  function pressPianoNote(noteName) {
+    if (pianoPanel.hidden || !pianoNotesByName.has(noteName)) return;
+    pianoSequence.push(noteName);
+    renderPianoSequence();
+    playPianoTone(noteName);
+    flashPianoKey(noteName);
+  }
+
+  function renderPianoSequence() {
+    pianoEntryDisplay.replaceChildren();
+
+    if (!pianoSequence.length) {
+      const empty = document.createElement("span");
+      empty.className = "piano-entry-empty";
+      empty.textContent = "Your notes will appear here.";
+      pianoEntryDisplay.appendChild(empty);
+    } else {
+      pianoSequence.forEach((noteName, index) => {
+        const token = document.createElement("span");
+        token.className = "piano-note-token";
+        token.textContent = noteName.replace("#", "♯");
+        token.setAttribute("aria-label", "Note " + (index + 1) + ": " + noteName);
+        pianoEntryDisplay.appendChild(token);
+      });
+    }
+
+    pianoNoteCount.textContent = pianoSequence.length + (pianoSequence.length === 1 ? " note" : " notes");
+    pianoUndoButton.disabled = pianoSequence.length === 0;
+    pianoClearButton.disabled = pianoSequence.length === 0;
+    pianoReplayButton.disabled = pianoSequence.length === 0;
+  }
+
+  function startPianoPuzzle(entry, config) {
+    stopRunnerMode();
+    stopPianoMode();
+
+    pianoEntry = entry;
+    pianoConfig = config;
+    pianoSequence = [];
+    pianoHintVisible = false;
+    pianoHint.textContent = config.hint;
+    pianoHint.hidden = true;
+    pianoHintButton.hidden = !config.hint;
+    pianoSubmitButton.disabled = !config.configured;
+    pianoStatus.textContent = config.configured
+      ? "Enter the note sequence."
+      : "The piano is ready. Its password and hint will be added soon.";
+
+    challengePanel.hidden = true;
+    reward.hidden = true;
+    lockTarget.hidden = true;
+    dialogDay.hidden = true;
+    dialogKicker.hidden = true;
+    unlockButton.hidden = true;
+    dialogActions.hidden = true;
+    pianoPanel.hidden = false;
+    dialogContent.classList.add("is-piano-active");
+    dialog.classList.add("is-piano-active");
+    renderPianoSequence();
+  }
+
+  function stopPianoMode() {
+    pianoPanel.hidden = true;
+    pianoHint.hidden = true;
+    pianoHintButton.hidden = true;
+    dialogContent.classList.remove("is-piano-active");
+    dialog.classList.remove("is-piano-active");
+    pianoEntry = null;
+    pianoConfig = null;
+    pianoSequence = [];
+    pianoHintVisible = false;
+  }
+
+  function replayPianoSequence() {
+    if (!pianoSequence.length) return;
+    const sequence = [...pianoSequence];
+    sequence.forEach((noteName, index) => {
+      window.setTimeout(() => {
+        playPianoTone(noteName);
+        flashPianoKey(noteName);
+      }, index * 380);
+    });
+  }
+
+  function submitPianoSequence() {
+    if (!pianoEntry || !pianoConfig?.configured) return;
+
+    const matches = pianoSequence.length === pianoConfig.sequence.length &&
+      pianoSequence.every((note, index) => note === pianoConfig.sequence[index]);
+
+    if (matches) {
+      showReward(pianoEntry);
+      return;
+    }
+
+    pianoStatus.textContent = "That sequence doesn't match. Try again.";
+    pianoSequence = [];
+    renderPianoSequence();
   }
 
   function setRewardIcon(container, value) {
@@ -366,10 +602,12 @@
 
   function openDay(day) {
     stopRunnerMode();
+    stopPianoMode();
 
     const entry = days.get(day) || { day, unlocked: false };
     const available = isUnlocked(entry);
     const game = getRunnerConfig(entry);
+    const piano = getPianoConfig(entry);
     const revealed = isRevealed(entry, day);
     const challengeForDay = getChallenge(entry);
 
@@ -390,7 +628,7 @@
     message.textContent = "";
     unlockButton.disabled = false;
     unlockButton.hidden = false;
-    unlockButton.textContent = game && available ? "Play." : "Unlock.";
+    unlockButton.textContent = piano || (game && available) ? "Play." : "Unlock.";
     dialog.dataset.day = String(day);
 
     if (revealed) showReward(entry);
@@ -442,6 +680,7 @@
     const day = Number(entry.day);
     const hasRunnerReplay = Boolean(getRunnerConfig(entry));
     stopRunnerMode();
+    stopPianoMode();
     challengeTitle.hidden = true;
     challengeTitle.textContent = "";
     revealedDays.add(day);
@@ -885,6 +1124,12 @@
 
     const entry = days.get(day);
     const game = getRunnerConfig(entry);
+    const piano = getPianoConfig(entry);
+
+    if (piano) {
+      startPianoPuzzle(entry, piano);
+      return;
+    }
 
     if (!isUnlocked(entry)) {
       message.textContent = "Patience.";
@@ -961,11 +1206,54 @@
       return;
     }
 
+    if (!pianoPanel.hidden) {
+      const pianoNote = pianoNotesByKey.get(String(event.key || "").toUpperCase());
+      if (pianoNote) {
+        event.preventDefault();
+        pressPianoNote(pianoNote);
+        return;
+      }
+
+      if (event.code === "Backspace") {
+        event.preventDefault();
+        pianoSequence.pop();
+        renderPianoSequence();
+        return;
+      }
+      if (event.code === "Escape") {
+        dialog.close();
+        return;
+      }
+    }
+
     if (runnerPanel.hidden) return;
     if (event.code === "Space" || event.code === "ArrowUp") {
       event.preventDefault();
       jumpRunner();
     }
+  });
+
+  buildPianoKeyboard();
+  renderPianoSequence();
+
+  pianoUndoButton.addEventListener("click", () => {
+    pianoSequence.pop();
+    renderPianoSequence();
+  });
+
+  pianoClearButton.addEventListener("click", () => {
+    pianoSequence = [];
+    renderPianoSequence();
+    pianoStatus.textContent = pianoConfig?.configured ? "Sequence cleared." : "The piano is ready. Its password and hint will be added soon.";
+  });
+
+  pianoReplayButton.addEventListener("click", replayPianoSequence);
+  pianoSubmitButton.addEventListener("click", submitPianoSequence);
+
+  pianoHintButton.addEventListener("click", () => {
+    pianoHintVisible = !pianoHintVisible;
+    pianoHint.hidden = !pianoHintVisible;
+    pianoHintButton.textContent = pianoHintVisible ? "Hide hint" : "Hint";
   });
 
   challengeForm.addEventListener("submit", event => {
@@ -986,7 +1274,10 @@
     if (event.target === dialog) dialog.close();
   });
 
-  dialog.addEventListener("close", stopRunnerMode);
+  dialog.addEventListener("close", () => {
+    stopRunnerMode();
+    stopPianoMode();
+  });
 
   fetch("/advent.json", { cache: "no-store" })
     .then(response => {
