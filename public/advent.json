@@ -210,8 +210,16 @@
       "description": "Purble",
       "pianoPuzzle": {
         "enabled": true,
-        "sequence": [],
-        "hint": ""
+        "sequence": [
+          "C",
+          "E♭",
+          "C",
+          "E♭",
+          "G",
+          "E♭",
+          "C"
+        ],
+        "hint": "Hey! It's Me!"
       }
     },
     {
