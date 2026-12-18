@@ -238,7 +238,7 @@
     const rawSequence = Array.isArray(puzzle.sequence)
       ? puzzle.sequence
       : typeof puzzle.sequence === "string"
-        ? puzzle.sequence.split(/[\\s,;]+/).filter(Boolean)
+        ? puzzle.sequence.split(/[\s,;]+/).filter(Boolean)
         : [];
     const sequence = rawSequence.map(normalizePianoNote);
     const configured = sequence.length > 0 &&
