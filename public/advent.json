@@ -230,8 +230,14 @@
       "description": "geen",
       "pianoPuzzle": {
         "enabled": true,
-        "sequence": [],
-        "hint": ""
+        "sequence": [
+          "G",
+          "A♭",
+          "G",
+          "E",
+          "D♭"
+        ],
+        "hint": "Ask me anything!"
       }
     },
     {
