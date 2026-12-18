@@ -248,8 +248,17 @@
       "description": "go l",
       "pianoPuzzle": {
         "enabled": true,
-        "sequence": [],
-        "hint": ""
+        "sequence": [
+          "E♭",
+          "C",
+          "E♭",
+          "C",
+          "E♭",
+          "G",
+          "E♭",
+          "C"
+        ],
+        "hint": "I know about a million things!"
       }
     },
     {
