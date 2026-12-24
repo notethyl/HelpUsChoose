@@ -302,23 +302,25 @@
     {
       "day": 26,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/day26.png",
+      "title": "Garry's Mod",
+      "description": "The festivities never stop! (Automatic delivery at 2:30PM.)"
     },
     {
       "day": 27,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/day27.png",
+      "title": "Baldi's Basics Plus! (THE FULL GAME!!)",
+      "description": "How could I NOT??? (Automatic delivery at 2:30PM.)",
+      "titleEmphasis": true,
+      "unlockSound": "assets/day27music.wav"
     },
     {
       "day": 28,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/day28.png",
+      "title": "Baldina's Basis in Education Literary Grammar",
+      "description": "Well..."
     },
     {
       "day": 29,
@@ -342,4 +344,4 @@
       "description": ""
     }
   ]
-}
+}\n

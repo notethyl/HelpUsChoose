@@ -117,6 +117,7 @@
     background: new Audio("/assets/BGmus.mp3"),
     objector: new Audio("/assets/hellisreal.ogg")
   };
+  const rewardUnlockAudio = new Map();
 
   Object.values(runnerAudio).forEach(audio => {
     audio.preload = "auto";
@@ -460,6 +461,26 @@
     }
   }
 
+  function playUnlockSound(source) {
+    const key = String(source ?? "").trim();
+    if (!key) return;
+
+    try {
+      let audio = rewardUnlockAudio.get(key);
+      if (!audio) {
+        const audioPath = /^https?:\\/\\//i.test(key)
+          ? key
+          : key.startsWith("/") ? key : "/" + key.replace(/^\\/+/, "");
+        audio = new Audio(audioPath);
+        audio.preload = "auto";
+        rewardUnlockAudio.set(key, audio);
+      }
+      playRunnerEffect(audio);
+    } catch {
+      // Reward audio is optional if the browser blocks playback.
+    }
+  }
+
   function startRunnerMusic() {
     try {
       runnerAudio.background.currentTime = 0;
@@ -686,6 +707,7 @@
 
   function showReward(entry) {
     const day = Number(entry.day);
+    const firstReveal = !revealedDays.has(day);
     const hasRunnerReplay = Boolean(getRunnerConfig(entry));
     stopRunnerMode();
     stopPianoMode();
@@ -695,8 +717,11 @@
     saveRevealedDays();
 
     setRewardIcon(document.getElementById("reward-icon"), entry.icon);
-    document.getElementById("reward-title").textContent = entry.title;
+    const rewardTitle = document.getElementById("reward-title");
+    rewardTitle.textContent = entry.title;
+    rewardTitle.classList.toggle("is-emphasized", entry.titleEmphasis === true);
     renderRewardDescription(entry.description);
+    if (firstReveal && entry.unlockSound) playUnlockSound(entry.unlockSound);
     runnerReplayButton.hidden = !hasRunnerReplay;
     challengePanel.hidden = true;
     reward.hidden = false;
