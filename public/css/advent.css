@@ -211,6 +211,15 @@ h1 {
   object-fit: contain;
 }
 
+.tile-reward-icon.is-multiple {
+  gap: 3px;
+}
+
+.tile-reward-icon.is-multiple img {
+  max-width: 48%;
+  max-height: 54px;
+}
+
 .day-tile.is-revealed {
   border-color: rgba(160, 165, 182, .38);
   background: rgba(29, 31, 39, .7);
@@ -731,6 +740,18 @@ h1 {
   height: auto;
   margin: 0 auto;
   object-fit: contain;
+}
+
+.reward-icon.is-multiple {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.reward-icon.is-multiple img {
+  max-width: min(160px, 48%);
+  margin: 0;
 }
 
 .reward h3 {

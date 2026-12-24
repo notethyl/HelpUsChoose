@@ -426,18 +426,26 @@
 
   function setRewardIcon(container, value) {
     container.replaceChildren();
-    const iconValue = String(value ?? "").trim();
+    const iconValues = (Array.isArray(value) ? value : [value])
+      .map(item => String(item ?? "").trim())
+      .filter(Boolean);
 
-    if (/\.(png|jpe?g|gif|webp|svg)([?#].*)?$/i.test(iconValue)) {
-      const image = document.createElement("img");
-      image.src = /^https?:\/\//i.test(iconValue)
-        ? iconValue
-        : iconValue.startsWith("/") ? iconValue : "/" + iconValue.replace(/^\/+/, "");
-      image.alt = "";
-      image.decoding = "async";
-      container.appendChild(image);
-    } else {
-      container.textContent = iconValue;
+    container.classList.toggle("is-multiple", iconValues.length > 1);
+
+    for (const iconValue of iconValues) {
+      if (/\.(png|jpe?g|gif|webp|svg)([?#].*)?$/i.test(iconValue)) {
+        const image = document.createElement("img");
+        image.src = /^https?:\/\//i.test(iconValue)
+          ? iconValue
+          : iconValue.startsWith("/") ? iconValue : "/" + iconValue.replace(/^\/+/, "");
+        image.alt = "";
+        image.decoding = "async";
+        container.appendChild(image);
+      } else {
+        const label = document.createElement("span");
+        label.textContent = iconValue;
+        container.appendChild(label);
+      }
     }
   }
 

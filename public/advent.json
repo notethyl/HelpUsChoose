@@ -271,30 +271,33 @@
     {
       "day": 22,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/image(5).png",
+      "title": "Tour of Duty Ticket",
+      "description": "Gambling went well"
     },
     {
       "day": 23,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": [
+        "assets/Day23.png",
+        "assets/day232.png"
+      ],
+      "title": "Name Tag + Description Tag",
+      "description": "#Nameyouraussiepenisday break"
     },
     {
       "day": 24,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/image(5).png",
+      "title": "Tour of Duty Ticket",
+      "description": "Christmas eve! OOOHHHH"
     },
     {
       "day": 25,
       "unlocked": false,
-      "icon": "",
-      "title": "",
-      "description": ""
+      "icon": "assets/Day25.png",
+      "title": "Holy Grail Taunt: Party Trick",
+      "description": "Merry Christmas!"
     },
     {
       "day": 26,
