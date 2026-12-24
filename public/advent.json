@@ -167,7 +167,7 @@
     },
     {
       "day": 15,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "https://steamcdn-a.akamaihd.net/apps/440/icons/c_picket_large.89561cef94d21473bd92cdff495fec47fddd5e23.png",
       "title": "Objector",
       "description": " "
@@ -204,7 +204,7 @@
     },
     {
       "day": 18,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "https://steamcdn-a.akamaihd.net/apps/440/icons/paintcan_large.1edacc7bb49aa804743edc3b8654c11179f01843.png",
       "title": "Paint Deep Purple",
       "description": "Purble",
@@ -270,14 +270,14 @@
     },
     {
       "day": 22,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "assets/image(5).png",
       "title": "Tour of Duty Ticket",
       "description": "Gambling went well"
     },
     {
       "day": 23,
-      "unlocked": false,
+      "unlocked": true,
       "icon": [
         "assets/Day23.png",
         "assets/day232.png"
@@ -287,7 +287,7 @@
     },
     {
       "day": 24,
-      "unlocked": false,
+      "unlocked": true,
       "icon": "assets/image(5).png",
       "title": "Tour of Duty Ticket",
       "description": "Christmas eve! OOOHHHH"
