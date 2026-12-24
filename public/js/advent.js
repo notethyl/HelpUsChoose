@@ -468,9 +468,8 @@
     try {
       let audio = rewardUnlockAudio.get(key);
       if (!audio) {
-        const audioPath = /^https?:\\/\\//i.test(key)
-          ? key
-          : key.startsWith("/") ? key : "/" + key.replace(/^\\/+/, "");
+        const isRemote = key.startsWith("https://") || key.startsWith("http://");
+        const audioPath = isRemote || key.startsWith("/") ? key : "/" + key;
         audio = new Audio(audioPath);
         audio.preload = "auto";
         rewardUnlockAudio.set(key, audio);
