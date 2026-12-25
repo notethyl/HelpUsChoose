@@ -629,6 +629,7 @@
   }
 
   function openDay(day) {
+    if (day === 26) window.GameNight?.stopDay25ChristmasMusic?.();
     stopRunnerMode();
     stopPianoMode();
 
@@ -714,6 +715,13 @@
     challengeTitle.textContent = "";
     revealedDays.add(day);
     saveRevealedDays();
+
+    if (day === 25) {
+      if (firstReveal) window.GameNight?.playDay25Jingle?.();
+      window.GameNight?.startDay25ChristmasMusic?.();
+    } else if (day === 26) {
+      window.GameNight?.stopDay25ChristmasMusic?.();
+    }
 
     setRewardIcon(document.getElementById("reward-icon"), entry.icon);
     const rewardTitle = document.getElementById("reward-title");
