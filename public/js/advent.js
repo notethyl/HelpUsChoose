@@ -39,6 +39,7 @@
   const runnerHighscoreList = document.getElementById("runner-highscore-list");
   const runnerReplayButton = document.getElementById("runner-replay");
   const revealedStorageKey = "help-us-choose-advent-revealed";
+  const lockProgressStorageKey = "help-us-choose-advent-lock-progress";
   const day15ReplacementStorageKey = "help-us-choose-day15-replacement";
   const devModeStorageKey = "help-us-choose-advent-dev-mode";
   const runnerPlayerIdStorageKey = "help-us-choose-runner-player-id";
@@ -137,6 +138,7 @@
 
   let days = new Map();
   let revealedDays = new Set();
+  let lockProgress = new Map();
   let runnerFrame = 0;
   let runnerRunning = false;
   let runnerEntry = null;
@@ -171,6 +173,21 @@
     if (Array.isArray(saved)) revealedDays = new Set(saved.map(Number).filter(day => day >= 1 && day <= 31));
   } catch {
     revealedDays = new Set();
+  }
+
+  try {
+    const saved = JSON.parse(localStorage.getItem(lockProgressStorageKey) || "{}");
+    if (saved && typeof saved === "object" && !Array.isArray(saved)) {
+      for (const [dayValue, stageValue] of Object.entries(saved)) {
+        const day = Number(dayValue);
+        const stage = Number(stageValue);
+        if (day >= 1 && day <= 31 && Number.isInteger(stage) && stage >= 0 && stage <= 4) {
+          lockProgress.set(day, stage);
+        }
+      }
+    }
+  } catch {
+    lockProgress = new Map();
   }
 
   function loadImage(source) {
@@ -623,7 +640,7 @@
     runnerMode = "challenge";
   }
 
-  function openDay(day) {
+  function openDay(day, forceReveal = false) {
     if (day === 26) window.GameNight?.stopDay25ChristmasMusic?.();
     stopRunnerMode();
     stopPianoMode();
@@ -632,7 +649,7 @@
     const available = isUnlocked(entry);
     const game = getRunnerConfig(entry);
     const piano = getPianoConfig(entry);
-    const revealed = isRevealed(entry, day);
+    const revealed = forceReveal || isRevealed(entry, day);
     const challengeForDay = getChallenge(entry);
 
     challengeTitle.hidden = !(challengeForDay && entry.title && !revealed && entry.challenge?.showTitle !== false);
@@ -1011,49 +1028,101 @@
     return image;
   }
 
-  const lockedDaySoundPath = "/assets/relics-locked.wav";
-  let lockedDaySound = null;
-  let lockedDaySoundChecked = false;
+  const adventSounds = new Map();
 
-  async function playLockedDaySound() {
-    if (!lockedDaySoundChecked) {
-      lockedDaySoundChecked = true;
-      try {
-        const response = await fetch(lockedDaySoundPath, { method: "HEAD", cache: "force-cache" });
-        if (!response.ok) return;
-        lockedDaySound = new Audio(lockedDaySoundPath);
-        lockedDaySound.preload = "auto";
-        lockedDaySound.volume = 0.72;
-      } catch {
-        return;
-      }
+  function playAdventSound(filename, volume = 0.78) {
+    let audio = adventSounds.get(filename);
+    if (!audio) {
+      audio = new Audio("/assets/" + filename);
+      audio.preload = "auto";
+      audio.volume = volume;
+      adventSounds.set(filename, audio);
     }
 
-    if (!lockedDaySound) return;
-    lockedDaySound.pause();
-    lockedDaySound.currentTime = 0;
-    const playback = lockedDaySound.play();
+    audio.pause();
+    audio.currentTime = 0;
+    const playback = audio.play();
     if (playback && typeof playback.catch === "function") playback.catch(() => {});
   }
 
-  function createDayNumber(day, locked) {
-    const wrapper = document.createElement("span");
-    wrapper.className = "day-number-wrap" + (locked ? " is-chained" : "");
+  function saveLockProgress() {
+    try {
+      localStorage.setItem(lockProgressStorageKey, JSON.stringify(Object.fromEntries(lockProgress)));
+    } catch {}
+  }
 
-    if (locked) {
-      const chain = document.createElementNS("http://www.w3.org/2000/svg", "svg");
-      chain.classList.add("day-number-chain");
-      chain.setAttribute("viewBox", "0 0 136 72");
-      chain.setAttribute("aria-hidden", "true");
-      chain.innerHTML = '<ellipse cx="68" cy="36" rx="59" ry="27" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="10 3.5" stroke-linecap="round"/><ellipse cx="68" cy="36" rx="59" ry="27" fill="none" stroke="#d1d4dc" stroke-width="1.2" stroke-dasharray="10 3.5" stroke-dashoffset="1" stroke-linecap="round" opacity=".72"/>';
-      wrapper.appendChild(chain);
-    }
+  function getLockProgress(day) {
+    return lockProgress.get(day) || 0;
+  }
+
+  function createLockImage(className, source) {
+    const image = document.createElement("img");
+    image.className = className;
+    image.src = "/assets/" + source;
+    image.alt = "";
+    image.draggable = false;
+    image.setAttribute("aria-hidden", "true");
+    return image;
+  }
+
+  function createDayLock(day, active, stage = 0) {
+    const wrapper = document.createElement("span");
+    wrapper.className = "day-lock-state " + (active ? "is-active" : "is-inactive");
+    wrapper.dataset.day = String(day);
+    wrapper.dataset.stage = String(stage);
+
+    const chainName = active ? "chains_active_" + stage + ".png" : "chains_inactive.png";
+    const lockName = active ? "lock_active_" + stage + ".png" : "lock_inactive.png";
+
+    wrapper.appendChild(createLockImage("day-chain-art", chainName));
 
     const number = document.createElement("span");
-    number.className = "day-number";
+    number.className = "day-lock-number";
     number.textContent = String(day).padStart(2, "0");
     wrapper.appendChild(number);
+
+    wrapper.appendChild(createLockImage("day-lock-art", lockName));
     return wrapper;
+  }
+
+  function updateDayLockStage(button, stage) {
+    const wrapper = button.querySelector(".day-lock-state");
+    if (!wrapper) return;
+    wrapper.dataset.stage = String(stage);
+
+    const chain = wrapper.querySelector(".day-chain-art");
+    const lock = wrapper.querySelector(".day-lock-art");
+    if (chain) chain.src = "/assets/chains_active_" + stage + ".png";
+    if (lock) lock.src = "/assets/lock_active_" + stage + ".png";
+
+    button.classList.remove("is-lock-hit");
+    void button.offsetWidth;
+    button.classList.add("is-lock-hit");
+    window.setTimeout(() => button.classList.remove("is-lock-hit"), 260);
+  }
+
+  function hitActiveLock(day, button) {
+    const stage = getLockProgress(day);
+    if (stage < 4) {
+      const nextStage = stage + 1;
+      lockProgress.set(day, nextStage);
+      saveLockProgress();
+      updateDayLockStage(button, nextStage);
+      playAdventSound("lock" + nextStage + ".ogg");
+      return;
+    }
+
+    if (button.disabled) return;
+    button.disabled = true;
+    button.classList.add("is-lock-breaking");
+    playAdventSound("lockbreakopen.ogg", 0.9);
+    lockProgress.delete(day);
+    saveLockProgress();
+
+    window.setTimeout(() => {
+      playAdventSound("reveal.ogg");
+      openDay(day, true);
+    }, 340);
   }
 
   function renderCalendar() {
@@ -1085,21 +1154,25 @@
         setRewardIcon(icon, entry.icon);
         button.appendChild(icon);
       } else {
-        button.appendChild(createDayNumber(day, !available));
+        const stage = getLockProgress(day);
+        button.appendChild(createDayLock(day, available, stage));
+        if (available) button.classList.add("is-lock-stage-" + stage);
       }
 
       button.addEventListener("click", () => {
         if (day === 26) window.GameNight?.stopDay25ChristmasMusic?.();
 
         if (!available && !revealed) {
-          if (day === 15) {
-            triggerObjectorGlitch();
-            return;
-          }
-          void playLockedDaySound();
-          button.classList.remove("is-lock-rejected");
+          playAdventSound("unready.ogg", 0.82);
+          button.classList.remove("is-unready");
           void button.offsetWidth;
-          button.classList.add("is-lock-rejected");
+          button.classList.add("is-unready");
+          if (day === 15) window.setTimeout(triggerObjectorGlitch, 180);
+          return;
+        }
+
+        if (!revealed) {
+          hitActiveLock(day, button);
           return;
         }
 
