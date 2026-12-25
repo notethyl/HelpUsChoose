@@ -287,6 +287,7 @@ h1 {
   max-height: calc(100dvh - 24px);
   padding: 0;
   overflow: hidden;
+  scrollbar-width: none;
   border: 1px solid rgba(142, 147, 163, .25);
   border-radius: 2px;
   color: var(--text);
@@ -327,6 +328,17 @@ h1 {
   backdrop-filter: blur(5px);
 }
 
+.day-dialog::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
+}
+
+html:has(.day-dialog[open]),
+body:has(.day-dialog[open]) {
+  overflow: hidden;
+}
+
 @keyframes modal-fog-drift {
   from { transform: translate3d(-2.5%, -1.5%, 0) scale(1.04); background-position: 0 0; }
   to { transform: translate3d(2.5%, 1.5%, 0) scale(1.12); background-position: 90px -70px; }
@@ -358,7 +370,7 @@ h1 {
   position: relative;
   z-index: 1;
   display: flex;
-  min-height: clamp(500px, 72vh, 660px);
+  min-height: min(clamp(500px, 72vh, 660px), calc(100dvh - 26px));
   flex-direction: column;
   align-items: center;
   justify-content: center;

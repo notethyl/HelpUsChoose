@@ -1,5 +1,5 @@
 (() => {
-  const day26OpenedStorageKey = "help-us-choose-day26-opened-v2";
+  const day26OpenedStorageKey = "help-us-choose-day26-actually-opened-v3";
   const christmasProgressStorageKey = "help-us-choose-christmas-progress-v2";
   const legacyChristmasStartedAtKey = "help-us-choose-christmas-started-at";
   const christmasMusic = new Audio("/christmas.mp3");
