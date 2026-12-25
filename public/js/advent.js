@@ -1022,20 +1022,23 @@
   let christmasLightsLastFrame = 0;
   let christmasLightsImageReady = false;
 
+  function scheduleChristmasLightsRender() {
+    if (!christmasLightsImageReady || !christmasLightsCanvases.size || document.hidden || christmasLightsAnimationFrame) return;
+    christmasLightsAnimationFrame = window.requestAnimationFrame(timestamp => {
+      christmasLightsAnimationFrame = 0;
+      renderChristmasLightsFrame(timestamp);
+    });
+  }
+
   function registerChristmasLightsCanvas(canvas) {
     christmasLightsCanvases.add(canvas);
-    if (christmasLightsImageReady) renderChristmasLightsFrame();
+    scheduleChristmasLightsRender();
   }
 
   function renderChristmasLightsFrame(timestamp = 0) {
     if (!christmasLightsImageReady || !christmasLightsCanvases.size || document.hidden) return;
     if (timestamp && timestamp - christmasLightsLastFrame < 65) {
-      if (!christmasLightsAnimationFrame) {
-        christmasLightsAnimationFrame = window.requestAnimationFrame(nextTimestamp => {
-          christmasLightsAnimationFrame = 0;
-          renderChristmasLightsFrame(nextTimestamp);
-        });
-      }
+      scheduleChristmasLightsRender();
       return;
     }
 
@@ -1132,21 +1135,21 @@
       context.drawImage(christmasLightsOutputCanvas, 0, 0);
     }
 
-    if (!christmasLightsAnimationFrame) {
-      christmasLightsAnimationFrame = window.requestAnimationFrame(nextTimestamp => {
-        christmasLightsAnimationFrame = 0;
-        renderChristmasLightsFrame(nextTimestamp);
-      });
-    }
+    scheduleChristmasLightsRender();
   }
 
   christmasLightsImage.addEventListener("load", () => {
     christmasLightsSourceCanvas.width = christmasLightsImage.naturalWidth;
     christmasLightsSourceCanvas.height = christmasLightsImage.naturalHeight;
     christmasLightsImageReady = true;
-    renderChristmasLightsFrame();
+    scheduleChristmasLightsRender();
   }, { once: true });
   christmasLightsImage.src = "/assets/christmasbetterlights.gif";
+  christmasLightsImage.style.cssText = "position:fixed;left:0;top:0;width:1px;height:1px;opacity:.001;pointer-events:none;z-index:-1";
+  document.body.appendChild(christmasLightsImage);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) scheduleChristmasLightsRender();
+  });
 
   function renderCalendar() {
     christmasLightsCanvases.clear();
