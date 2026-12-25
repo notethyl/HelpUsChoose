@@ -717,7 +717,7 @@
     saveRevealedDays();
 
     if (day === 25) {
-      if (firstReveal) window.GameNight?.playDay25Jingle?.();
+      window.GameNight?.playDay25Jingle?.();
       window.GameNight?.startDay25ChristmasMusic?.();
     } else if (day === 26) {
       window.GameNight?.stopDay25ChristmasMusic?.();
