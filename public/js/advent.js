@@ -1011,7 +1011,145 @@
     runnerRetry.hidden = false;
   }
 
+  const christmasLightsCanvases = new Set();
+  const christmasLightsImage = new Image();
+  const christmasLightsSourceCanvas = document.createElement("canvas");
+  const christmasLightsOutputCanvas = document.createElement("canvas");
+  const christmasLightsSourceContext = christmasLightsSourceCanvas.getContext("2d", { willReadFrequently: true });
+  const christmasLightsOutputContext = christmasLightsOutputCanvas.getContext("2d");
+  const christmasLightsCrop = { x: 0, y: 140, width: 512, height: 190 };
+  let christmasLightsAnimationFrame = 0;
+  let christmasLightsLastFrame = 0;
+  let christmasLightsImageReady = false;
+
+  function registerChristmasLightsCanvas(canvas) {
+    christmasLightsCanvases.add(canvas);
+    if (christmasLightsImageReady) renderChristmasLightsFrame();
+  }
+
+  function renderChristmasLightsFrame(timestamp = 0) {
+    if (!christmasLightsImageReady || !christmasLightsCanvases.size || document.hidden) return;
+    if (timestamp && timestamp - christmasLightsLastFrame < 65) {
+      if (!christmasLightsAnimationFrame) {
+        christmasLightsAnimationFrame = window.requestAnimationFrame(nextTimestamp => {
+          christmasLightsAnimationFrame = 0;
+          renderChristmasLightsFrame(nextTimestamp);
+        });
+      }
+      return;
+    }
+
+    christmasLightsLastFrame = timestamp || performance.now();
+    const sourceWidth = christmasLightsImage.naturalWidth;
+    const sourceHeight = christmasLightsImage.naturalHeight;
+    if (!sourceWidth || !sourceHeight || !christmasLightsSourceContext) return;
+
+    const cropX = Math.min(christmasLightsCrop.x, sourceWidth - 1);
+    const cropY = Math.min(christmasLightsCrop.y, sourceHeight - 1);
+    const cropWidth = Math.min(christmasLightsCrop.width, sourceWidth - cropX);
+    const cropHeight = Math.min(christmasLightsCrop.height, sourceHeight - cropY);
+    if (cropWidth <= 0 || cropHeight <= 0) return;
+
+    christmasLightsSourceContext.clearRect(0, 0, sourceWidth, sourceHeight);
+    christmasLightsSourceContext.drawImage(christmasLightsImage, 0, 0, sourceWidth, sourceHeight);
+
+    const frame = christmasLightsSourceContext.getImageData(cropX, cropY, cropWidth, cropHeight);
+    const pixels = frame.data;
+    const cornerSample = christmasLightsSourceContext.getImageData(0, 0, 8, 8).data;
+    let keyRed = 0;
+    let keyGreen = 0;
+    let keyBlue = 0;
+    let sampleCount = 0;
+    for (let i = 0; i < cornerSample.length; i += 4) {
+      if (cornerSample[i + 3] === 0) continue;
+      keyRed += cornerSample[i];
+      keyGreen += cornerSample[i + 1];
+      keyBlue += cornerSample[i + 2];
+      sampleCount += 1;
+    }
+    if (!sampleCount) return;
+    keyRed /= sampleCount;
+    keyGreen /= sampleCount;
+    keyBlue /= sampleCount;
+
+    let minX = cropWidth;
+    let minY = cropHeight;
+    let maxX = -1;
+    let maxY = -1;
+    for (let y = 0; y < cropHeight; y += 1) {
+      for (let x = 0; x < cropWidth; x += 1) {
+        const index = (y * cropWidth + x) * 4;
+        const redDifference = pixels[index] - keyRed;
+        const greenDifference = pixels[index + 1] - keyGreen;
+        const blueDifference = pixels[index + 2] - keyBlue;
+        const distance = Math.sqrt(
+          redDifference * redDifference +
+          greenDifference * greenDifference +
+          blueDifference * blueDifference
+        );
+
+        if (distance <= 17) {
+          pixels[index + 3] = 0;
+        } else if (distance < 49) {
+          pixels[index + 3] = Math.round(pixels[index + 3] * ((distance - 17) / 32));
+        }
+
+        if (pixels[index + 3] > 18) {
+          if (x < minX) minX = x;
+          if (y < minY) minY = y;
+          if (x > maxX) maxX = x;
+          if (y > maxY) maxY = y;
+        }
+      }
+    }
+
+    if (maxX < minX || maxY < minY) return;
+    const outputWidth = maxX - minX + 1;
+    const outputHeight = maxY - minY + 1;
+    const croppedFrame = christmasLightsOutputContext.createImageData(outputWidth, outputHeight);
+    for (let y = 0; y < outputHeight; y += 1) {
+      const sourceStart = ((minY + y) * cropWidth + minX) * 4;
+      const sourceEnd = sourceStart + outputWidth * 4;
+      croppedFrame.data.set(pixels.subarray(sourceStart, sourceEnd), y * outputWidth * 4);
+    }
+
+    christmasLightsOutputCanvas.width = outputWidth;
+    christmasLightsOutputCanvas.height = outputHeight;
+    christmasLightsOutputContext.putImageData(croppedFrame, 0, 0);
+
+    for (const canvas of christmasLightsCanvases) {
+      if (!canvas.isConnected) {
+        christmasLightsCanvases.delete(canvas);
+        continue;
+      }
+      if (canvas.width !== outputWidth || canvas.height !== outputHeight) {
+        canvas.width = outputWidth;
+        canvas.height = outputHeight;
+      }
+      const context = canvas.getContext("2d");
+      if (!context) continue;
+      context.clearRect(0, 0, outputWidth, outputHeight);
+      context.drawImage(christmasLightsOutputCanvas, 0, 0);
+    }
+
+    if (!christmasLightsAnimationFrame) {
+      christmasLightsAnimationFrame = window.requestAnimationFrame(nextTimestamp => {
+        christmasLightsAnimationFrame = 0;
+        renderChristmasLightsFrame(nextTimestamp);
+      });
+    }
+  }
+
+  christmasLightsImage.addEventListener("load", () => {
+    christmasLightsSourceCanvas.width = christmasLightsImage.naturalWidth;
+    christmasLightsSourceCanvas.height = christmasLightsImage.naturalHeight;
+    christmasLightsImageReady = true;
+    renderChristmasLightsFrame();
+  }, { once: true });
+  christmasLightsImage.src = "/assets/christmasbetterlights.gif";
+
   function renderCalendar() {
+    christmasLightsCanvases.clear();
     grid.innerHTML = "";
 
     for (let day = 1; day <= 31; day += 1) {
@@ -1032,13 +1170,11 @@
         ? "December " + day + ", revealed reward: " + entry.title
         : "December " + day + (available ? ", unlocked but unopened" : ", locked"));
 
-      const christmasLights = document.createElement("img");
+      const christmasLights = document.createElement("canvas");
       christmasLights.className = "day-christmas-lights";
-      christmasLights.src = "/assets/christmaslights.webp";
-      christmasLights.alt = "";
       christmasLights.setAttribute("aria-hidden", "true");
-      christmasLights.draggable = false;
       button.appendChild(christmasLights);
+      registerChristmasLightsCanvas(christmasLights);
 
       if (revealed) {
         const icon = document.createElement("span");
