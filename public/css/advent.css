@@ -112,31 +112,28 @@ h1 {
 
 .day-lock-state {
   position: absolute;
-  top: 39px;
-  left: 50%;
+  inset: 0;
   display: block;
-  width: 78px;
-  height: 75px;
-  transform: translateX(-50%);
+  width: 100%;
+  height: 100%;
   z-index: 2;
+  pointer-events: none;
 }
 
 .day-chain-art {
   position: absolute;
-  top: 0;
-  left: 50%;
+  inset: 0;
   display: block;
-  width: 62px;
-  height: 73px;
-  transform: translateX(-50%);
-  object-fit: contain;
+  width: 100%;
+  height: 100%;
+  object-fit: fill;
   image-rendering: pixelated;
   pointer-events: none;
 }
 
 .day-lock-number {
   position: absolute;
-  top: 13px;
+  top: 43%;
   left: 50%;
   z-index: 2;
   color: #e7e0d3;
@@ -144,14 +141,14 @@ h1 {
   font-weight: 400;
   line-height: 1;
   letter-spacing: .055em;
-  transform: translateX(-50%);
+  transform: translate(-50%, -50%);
   text-shadow: 0 1px 3px rgba(0, 0, 0, .92);
   white-space: nowrap;
 }
 
 .day-lock-art {
   position: absolute;
-  bottom: 0;
+  bottom: 5px;
   left: 50%;
   z-index: 3;
   display: block;
@@ -287,9 +284,9 @@ h1 {
   position: fixed;
   width: min(720px, calc(100% - 32px));
   max-width: none;
-  max-height: calc(100% - 32px);
+  max-height: calc(100dvh - 24px);
   padding: 0;
-  overflow: auto;
+  overflow: hidden;
   border: 1px solid rgba(142, 147, 163, .25);
   border-radius: 2px;
   color: var(--text);
@@ -366,7 +363,18 @@ h1 {
   align-items: center;
   justify-content: center;
   padding: clamp(62px, 8vh, 82px) clamp(22px, 5vw, 48px) clamp(38px, 6vh, 62px);
+  max-height: calc(100dvh - 26px);
+  overflow-x: hidden;
+  overflow-y: auto;
+  scrollbar-width: none;
+  overscroll-behavior: contain;
   text-align: center;
+}
+
+.dialog-content::-webkit-scrollbar {
+  display: none;
+  width: 0;
+  height: 0;
 }
 
 .dialog-kicker {
@@ -825,7 +833,7 @@ h1 {
 .reward {
   width: min(600px, 100%);
   padding: 22px 16px;
-  border-top: 1px solid rgba(191, 125, 133, .2);
+  border-top: 0;
 }
 
 .reward-icon {
@@ -914,6 +922,26 @@ h1 {
 }
 
 .action-button.primary:hover { background: #292c36; }
+
+.dialog-actions .action-button.secondary {
+  min-width: 0;
+  padding: 10px 16px;
+  border: 0;
+  background: transparent;
+  color: #b9b7bf;
+}
+
+.dialog-actions .action-button.secondary:hover {
+  border: 0;
+  background: transparent;
+  color: #f0e6e8;
+}
+
+.dialog-actions .action-button.secondary:focus-visible {
+  outline: 1px solid rgba(205, 183, 190, .6);
+  outline-offset: 3px;
+}
+
 .action-button:focus-visible { outline: 2px solid #aeb3c2; outline-offset: 3px; }
 
 
@@ -942,10 +970,10 @@ h1 {
   .calendar-header { min-height: 145px; }
   .calendar-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
   .day-tile { min-height: 118px; }
-  .day-lock-state { top: 37px; width: 72px; height: 70px; }
-  .day-chain-art { width: 57px; height: 68px; }
-  .day-lock-number { top: 12px; font-size: 32px; }
-  .day-lock-art { width: 21px; height: 25px; }
+  .day-lock-state { inset: 0; width: 100%; height: 100%; }
+  .day-chain-art { width: 100%; height: 100%; }
+  .day-lock-number { top: 43%; font-size: 32px; }
+  .day-lock-art { bottom: 5px; width: 21px; height: 25px; }
   .dialog-content { min-height: min(560px, calc(100dvh - 24px)); padding: 62px 20px 30px; }
   .day-dialog.is-game-active { width: calc(100% - 12px); }
   .dialog-content.is-game-active { min-height: 0; padding: 54px 9px 14px; }
@@ -954,7 +982,8 @@ h1 {
   #runner-retry { width: 100%; }
   .dialog-actions { width: 100%; flex-direction: column-reverse; }
   .action-button { width: 100%; }
-  .day-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); }
+  .day-dialog { width: calc(100% - 20px); max-height: calc(100dvh - 20px); overflow: hidden; }
+  .dialog-content { max-height: calc(100dvh - 22px); }
   .reward { padding: 18px 8px; }
   .reward-icon img { max-width: min(220px, 100%); max-height: 170px; }
 }

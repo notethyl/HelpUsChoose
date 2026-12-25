@@ -744,9 +744,7 @@
     challengePanel.hidden = true;
     reward.hidden = false;
     message.textContent = "";
-    unlockButton.textContent = "Unlocked.";
-    unlockButton.disabled = true;
-    unlockButton.hidden = false;
+    unlockButton.hidden = true;
     renderCalendar();
   }
 
@@ -1162,8 +1160,6 @@
       }
 
       button.addEventListener("click", () => {
-        if (day === 26) window.GameNight?.stopDay25ChristmasMusic?.();
-
         if (!available && !revealed) {
           playAdventSound("unready.ogg", 0.82);
           button.classList.remove("is-unready");

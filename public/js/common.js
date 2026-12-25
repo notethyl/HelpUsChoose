@@ -1,6 +1,7 @@
 (() => {
   const day26OpenedStorageKey = "help-us-choose-day26-opened-v2";
-  const christmasStartedAtStorageKey = "help-us-choose-christmas-started-at";
+  const christmasProgressStorageKey = "help-us-choose-christmas-progress-v2";
+  const legacyChristmasStartedAtKey = "help-us-choose-christmas-started-at";
   const christmasMusic = new Audio("/christmas.mp3");
   const day25Jingle = new Audio("/jingle.mp3");
 
@@ -10,45 +11,90 @@
   day25Jingle.volume = 0.34;
   day25Jingle.preload = "auto";
 
-  function getChristmasStartedAt() {
-    let startedAt = Number(localStorage.getItem(christmasStartedAtStorageKey));
-    if (!Number.isFinite(startedAt) || startedAt <= 0) {
-      startedAt = Date.now();
-      localStorage.setItem(christmasStartedAtStorageKey, String(startedAt));
-    }
-    return startedAt;
+  let christmasShouldPlay = true;
+  let christmasPositionRestored = false;
+  let lastChristmasPositionSave = 0;
+
+  function christmasMusicStoppedPermanently() {
+    return localStorage.getItem(day26OpenedStorageKey) === "true";
   }
 
-  function syncChristmasMusicPosition() {
-    if (localStorage.getItem(day26OpenedStorageKey) === "true") return;
-    const duration = christmasMusic.duration;
-    if (!Number.isFinite(duration) || duration <= 0) return;
-    const elapsed = Math.max(0, Date.now() - getChristmasStartedAt()) / 1000;
-    const targetTime = elapsed % duration;
-    if (Math.abs(christmasMusic.currentTime - targetTime) > 1.25) {
-      try {
-        christmasMusic.currentTime = targetTime;
-      } catch {}
-    }
+  function saveChristmasMusicPosition(force = false) {
+    if (christmasMusicStoppedPermanently()) return;
+    const now = Date.now();
+    if (!force && now - lastChristmasPositionSave < 900) return;
+    if (!Number.isFinite(christmasMusic.currentTime)) return;
+
+    lastChristmasPositionSave = now;
+    try {
+      localStorage.setItem(christmasProgressStorageKey, JSON.stringify({
+        position: christmasMusic.currentTime,
+        savedAt: now,
+        wasPlaying: !christmasMusic.paused && !christmasMusic.ended
+      }));
+    } catch {}
+  }
+
+  function restoreChristmasMusicPosition() {
+    if (christmasPositionRestored || !Number.isFinite(christmasMusic.duration) || christmasMusic.duration <= 0) return;
+    christmasPositionRestored = true;
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(christmasProgressStorageKey) || "null");
+      if (saved && Number.isFinite(Number(saved.position))) {
+        const elapsed = saved.wasPlaying ? Math.max(0, Date.now() - Number(saved.savedAt || Date.now())) / 1000 : 0;
+        const target = (Math.max(0, Number(saved.position)) + elapsed) % christmasMusic.duration;
+        christmasMusic.currentTime = target;
+        return;
+      }
+
+      const legacyStart = Number(localStorage.getItem(legacyChristmasStartedAtKey));
+      if (Number.isFinite(legacyStart) && legacyStart > 0) {
+        const elapsed = Math.max(0, Date.now() - legacyStart) / 1000;
+        christmasMusic.currentTime = elapsed % christmasMusic.duration;
+        localStorage.setItem(christmasProgressStorageKey, JSON.stringify({
+          position: christmasMusic.currentTime,
+          savedAt: Date.now(),
+          wasPlaying: true
+        }));
+      } else {
+        localStorage.setItem(legacyChristmasStartedAtKey, String(Date.now()));
+      }
+    } catch {}
   }
 
   function stopChristmasMusicPlayback() {
+    christmasShouldPlay = false;
     christmasMusic.pause();
     try {
       christmasMusic.currentTime = 0;
     } catch {}
   }
 
-  function playChristmasMusicIfActive() {
-    if (localStorage.getItem(day26OpenedStorageKey) === "true") {
+  function attemptChristmasMusicPlayback() {
+    if (christmasMusicStoppedPermanently()) {
       stopChristmasMusicPlayback();
       return;
     }
 
-    syncChristmasMusicPosition();
-    if (!christmasMusic.paused) return;
+    christmasShouldPlay = true;
+    restoreChristmasMusicPosition();
+
+    if (!christmasMusic.paused && !christmasMusic.ended) return;
     const playback = christmasMusic.play();
-    if (playback && typeof playback.catch === "function") playback.catch(() => {});
+    if (playback && typeof playback.catch === "function") {
+      playback.catch(() => {
+        // Browser autoplay restrictions are retried on the next real user gesture.
+      });
+    }
+  }
+
+  function playChristmasMusicIfActive() {
+    if (christmasMusicStoppedPermanently()) {
+      stopChristmasMusicPlayback();
+      return;
+    }
+    attemptChristmasMusicPlayback();
   }
 
   function playDay25Jingle() {
@@ -64,13 +110,37 @@
 
   function stopDay25ChristmasMusic() {
     localStorage.setItem(day26OpenedStorageKey, "true");
-    localStorage.removeItem(christmasStartedAtStorageKey);
+    localStorage.removeItem(christmasProgressStorageKey);
+    localStorage.removeItem(legacyChristmasStartedAtKey);
     stopChristmasMusicPlayback();
   }
 
   christmasMusic.addEventListener("loadedmetadata", () => {
-    syncChristmasMusicPosition();
-    playChristmasMusicIfActive();
+    restoreChristmasMusicPosition();
+    if (christmasShouldPlay) attemptChristmasMusicPlayback();
+  });
+
+  christmasMusic.addEventListener("timeupdate", () => saveChristmasMusicPosition());
+  christmasMusic.addEventListener("pause", () => saveChristmasMusicPosition(true));
+  christmasMusic.addEventListener("waiting", () => saveChristmasMusicPosition(true));
+  christmasMusic.addEventListener("stalled", () => saveChristmasMusicPosition(true));
+  christmasMusic.addEventListener("canplay", () => {
+    if (christmasShouldPlay && !christmasMusicStoppedPermanently() && christmasMusic.paused) {
+      attemptChristmasMusicPlayback();
+    }
+  });
+  christmasMusic.addEventListener("ended", () => {
+    if (christmasShouldPlay && !christmasMusicStoppedPermanently()) {
+      christmasMusic.currentTime = 0;
+      attemptChristmasMusicPlayback();
+    }
+  });
+
+  window.addEventListener("pagehide", () => saveChristmasMusicPosition(true));
+  window.addEventListener("beforeunload", () => saveChristmasMusicPosition(true));
+  document.addEventListener("visibilitychange", () => {
+    if (document.hidden) saveChristmasMusicPosition(true);
+    else playChristmasMusicIfActive();
   });
 
   playChristmasMusicIfActive();
@@ -79,17 +149,14 @@
   document.addEventListener("keydown", playChristmasMusicIfActive, true);
   window.addEventListener("pageshow", playChristmasMusicIfActive);
   window.addEventListener("focus", playChristmasMusicIfActive);
-  document.addEventListener("visibilitychange", () => {
-    if (!document.hidden) playChristmasMusicIfActive();
-  });
 
   window.addEventListener("storage", event => {
     if (event.key === day26OpenedStorageKey && event.newValue === "true") {
-      localStorage.removeItem(christmasStartedAtStorageKey);
+      localStorage.removeItem(christmasProgressStorageKey);
+      localStorage.removeItem(legacyChristmasStartedAtKey);
       stopChristmasMusicPlayback();
-    } else if (event.key === christmasStartedAtStorageKey && event.newValue) {
-      syncChristmasMusicPosition();
-      playChristmasMusicIfActive();
+    } else if (event.key === christmasProgressStorageKey && !christmasPositionRestored) {
+      restoreChristmasMusicPosition();
     }
   });
 
