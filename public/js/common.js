@@ -113,6 +113,15 @@
     let pixelRatio = 1;
     let flakes = [];
     let lastFrame = 0;
+    let animationFrameId = null;
+
+    function scheduleAnimation() {
+      if (reducedMotion || document.hidden || animationFrameId !== null) return;
+      animationFrameId = window.requestAnimationFrame(timestamp => {
+        animationFrameId = null;
+        animate(timestamp);
+      });
+    }
 
     function createFlake(randomY = true) {
       const size = Math.random() < 0.72 ? 2 : (Math.random() < 0.75 ? 3 : 4);
@@ -150,8 +159,7 @@
 
     function animate(timestamp) {
       if (document.hidden) {
-        lastFrame = timestamp;
-        window.requestAnimationFrame(animate);
+        lastFrame = 0;
         return;
       }
 
@@ -169,19 +177,19 @@
       }
 
       draw();
-      window.requestAnimationFrame(animate);
+      scheduleAnimation();
     }
 
     window.addEventListener("resize", resize, { passive: true });
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden && !reducedMotion) {
         lastFrame = 0;
-        window.requestAnimationFrame(animate);
+        scheduleAnimation();
       }
     });
 
     resize();
-    if (!reducedMotion) window.requestAnimationFrame(animate);
+    scheduleAnimation();
   }
 
   installPixelSnowfall();
