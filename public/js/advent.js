@@ -1032,6 +1032,14 @@
         ? "December " + day + ", revealed reward: " + entry.title
         : "December " + day + (available ? ", unlocked but unopened" : ", locked"));
 
+      const christmasLights = document.createElement("img");
+      christmasLights.className = "day-christmas-lights";
+      christmasLights.src = "/assets/christmaslights.webp";
+      christmasLights.alt = "";
+      christmasLights.setAttribute("aria-hidden", "true");
+      christmasLights.draggable = false;
+      button.appendChild(christmasLights);
+
       if (revealed) {
         const icon = document.createElement("span");
         icon.className = "tile-reward-icon";

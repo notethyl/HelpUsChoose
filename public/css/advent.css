@@ -930,3 +930,27 @@ h1 {
 @media (prefers-reduced-motion: reduce) {
   #pixel-snow-canvas { opacity: .28; }
 }
+
+
+.day-christmas-lights {
+  position: absolute;
+  top: 5px;
+  left: 0;
+  z-index: 1;
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 38px;
+  object-fit: contain;
+  image-rendering: pixelated;
+  opacity: .86;
+  pointer-events: none;
+  user-select: none;
+}
+
+.day-tile > .day-number,
+.day-tile > .tile-lock,
+.day-tile > .tile-reward-icon {
+  position: relative;
+  z-index: 2;
+}
