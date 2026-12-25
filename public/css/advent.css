@@ -248,7 +248,8 @@ h1 {
 }
 
 .day-tile.is-unlocked { border-color: rgba(143, 150, 170, .3); }
-.day-tile.is-unlocked .tile-reward-icon {
+
+.tile-reward-icon {
   display: flex;
   width: 100%;
   min-height: 58px;
@@ -766,8 +767,14 @@ h1 {
   letter-spacing: .08em;
 }
 
-.challenge, .reward {
+.challenge {
   width: min(440px, 100%);
+  margin-top: 32px;
+  animation: appear .35s ease both;
+}
+
+.reward {
+  width: min(600px, 100%);
   margin-top: 32px;
   animation: appear .35s ease both;
 }
@@ -962,12 +969,12 @@ h1 {
   box-shadow: inset 0 0 26px rgba(150, 0, 24, .35), 0 0 13px rgba(105, 0, 18, .12);
 }
 
-.day-tile.is-objector-day .day-number {
+.day-tile.is-objector-day .day-lock-number {
   color: #f1b1b7;
   text-shadow: 0 0 8px rgba(255, 38, 64, .65);
 }
 
-.day-tile.is-objector-day .day-tile.is-objector-day:hover,
+.day-tile.is-objector-day:hover,
 .day-tile.is-objector-day:focus-visible {
   border-color: rgba(235, 70, 88, .95);
   background:

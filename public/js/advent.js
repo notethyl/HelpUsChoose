@@ -723,6 +723,8 @@
     challengeTitle.hidden = true;
     challengeTitle.textContent = "";
     revealedDays.add(day);
+    lockProgress.delete(day);
+    saveLockProgress();
     saveRevealedDays();
 
     if (day === 25) {
