@@ -8,7 +8,6 @@
   const closeButton = document.getElementById("close-day");
   const closeSecondaryButton = document.getElementById("close-day-secondary");
   const unlockButton = document.getElementById("unlock-day");
-  const lockTarget = document.getElementById("large-lock");
   const reward = document.getElementById("reward");
   const challengePanel = document.getElementById("challenge");
   const challengeForm = document.getElementById("challenge-form");
@@ -134,9 +133,7 @@
     image.addEventListener("error", () => resolve(false), { once: true });
   })));
 
-  const lockSvg = broken => broken
-    ? '<svg viewBox="0 0 64 72" fill="none" aria-hidden="true"><path d="M18 31v-9C18 10 25 4 34 4c8 0 14 5 15 13" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><path d="m44 5 8 10-11 5" stroke="currentColor" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><rect x="8" y="29" width="48" height="38" rx="4" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="3"/><path d="m33 39-8 10 8 3-5 9 13-14-8-2 5-6" fill="currentColor"/></svg>'
-    : '<svg viewBox="0 0 64 72" fill="none" aria-hidden="true"><rect x="9" y="29" width="46" height="38" rx="4" fill="currentColor" opacity=".18" stroke="currentColor" stroke-width="3"/><path d="M19 29V19C19 8 25 4 32 4s13 4 13 15v10" stroke="currentColor" stroke-width="5" stroke-linecap="round"/><circle cx="32" cy="46" r="4" fill="currentColor"/><path d="M32 49v8" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>';
+
 
   let days = new Map();
   let revealedDays = new Set();
@@ -375,7 +372,6 @@
 
     challengePanel.hidden = true;
     reward.hidden = true;
-    lockTarget.hidden = true;
     dialogDay.hidden = true;
     dialogKicker.hidden = true;
     unlockButton.hidden = true;
@@ -615,7 +611,6 @@
     dialogContent.classList.remove("is-game-active");
     dialog.classList.remove("is-game-active");
     dialogActions.hidden = false;
-    lockTarget.hidden = false;
     dialogDay.hidden = false;
     dialogKicker.hidden = false;
     runnerNameForm.hidden = true;
@@ -646,9 +641,6 @@
     dialogKicker.textContent = "";
     dialogDay.hidden = false;
     dialogKicker.hidden = false;
-    lockTarget.hidden = false;
-    setLargeLock(available || revealed);
-    lockTarget.classList.toggle("broken", available || revealed);
     reward.hidden = true;
     runnerReplayButton.hidden = true;
     challengePanel.hidden = true;
@@ -733,9 +725,6 @@
     challengePanel.hidden = true;
     reward.hidden = false;
     message.textContent = "";
-    lockTarget.hidden = false;
-    setLargeLock(true);
-    lockTarget.classList.add("broken");
     unlockButton.textContent = "Unlocked.";
     unlockButton.disabled = true;
     unlockButton.hidden = false;
@@ -756,7 +745,6 @@
     runnerScoreMessage.textContent = "";
     runnerScoreSubmit.disabled = false;
     message.textContent = "";
-    lockTarget.hidden = true;
     dialogDay.hidden = true;
     dialogKicker.hidden = true;
     unlockButton.hidden = true;
@@ -1023,11 +1011,49 @@
     return image;
   }
 
-  function setLargeLock(open) {
-    lockTarget.innerHTML = lockSvg(open);
-    const svg = lockTarget.querySelector("svg");
-    if (svg) svg.classList.add("large-lock-symbol");
-    lockTarget.appendChild(createChristmasLights("large-lock-lights"));
+  const lockedDaySoundPath = "/assets/relics-locked.wav";
+  let lockedDaySound = null;
+  let lockedDaySoundChecked = false;
+
+  async function playLockedDaySound() {
+    if (!lockedDaySoundChecked) {
+      lockedDaySoundChecked = true;
+      try {
+        const response = await fetch(lockedDaySoundPath, { method: "HEAD", cache: "force-cache" });
+        if (!response.ok) return;
+        lockedDaySound = new Audio(lockedDaySoundPath);
+        lockedDaySound.preload = "auto";
+        lockedDaySound.volume = 0.72;
+      } catch {
+        return;
+      }
+    }
+
+    if (!lockedDaySound) return;
+    lockedDaySound.pause();
+    lockedDaySound.currentTime = 0;
+    const playback = lockedDaySound.play();
+    if (playback && typeof playback.catch === "function") playback.catch(() => {});
+  }
+
+  function createDayNumber(day, locked) {
+    const wrapper = document.createElement("span");
+    wrapper.className = "day-number-wrap" + (locked ? " is-chained" : "");
+
+    if (locked) {
+      const chain = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+      chain.classList.add("day-number-chain");
+      chain.setAttribute("viewBox", "0 0 136 72");
+      chain.setAttribute("aria-hidden", "true");
+      chain.innerHTML = '<ellipse cx="68" cy="36" rx="59" ry="27" fill="none" stroke="currentColor" stroke-width="6" stroke-dasharray="10 3.5" stroke-linecap="round"/><ellipse cx="68" cy="36" rx="59" ry="27" fill="none" stroke="#d1d4dc" stroke-width="1.2" stroke-dasharray="10 3.5" stroke-dashoffset="1" stroke-linecap="round" opacity=".72"/>';
+      wrapper.appendChild(chain);
+    }
+
+    const number = document.createElement("span");
+    number.className = "day-number";
+    number.textContent = String(day).padStart(2, "0");
+    wrapper.appendChild(number);
+    return wrapper;
   }
 
   function renderCalendar() {
@@ -1046,7 +1072,7 @@
           : day >= 26 && day <= 31
             ? " is-evil"
             : "";
-      button.className = "day-tile" + (day === 15 && day15ReplacementActive ? " is-objector-day" : "") + dayStyle + (revealed ? " is-revealed" : available ? " is-unlocked" : "");
+      button.className = "day-tile" + (day === 15 && day15ReplacementActive ? " is-objector-day" : "") + dayStyle + (revealed ? " is-revealed" : available ? " is-unlocked" : " is-locked");
       button.setAttribute("aria-label", revealed
         ? "December " + day + ", revealed reward: " + entry.title
         : "December " + day + (available ? ", unlocked but unopened" : ", locked"));
@@ -1059,18 +1085,26 @@
         setRewardIcon(icon, entry.icon);
         button.appendChild(icon);
       } else {
-        const number = document.createElement("span");
-        number.className = "day-number";
-        number.textContent = String(day).padStart(2, "0");
-        button.appendChild(number);
-
-        const lock = document.createElement("span");
-        lock.className = "tile-lock";
-        lock.innerHTML = lockSvg(available);
-        button.appendChild(lock);
+        button.appendChild(createDayNumber(day, !available));
       }
 
-      button.addEventListener("click", () => openDay(day));
+      button.addEventListener("click", () => {
+        if (day === 26) window.GameNight?.stopDay25ChristmasMusic?.();
+
+        if (!available && !revealed) {
+          if (day === 15) {
+            triggerObjectorGlitch();
+            return;
+          }
+          void playLockedDaySound();
+          button.classList.remove("is-lock-rejected");
+          void button.offsetWidth;
+          button.classList.add("is-lock-rejected");
+          return;
+        }
+
+        openDay(day);
+      });
       grid.appendChild(button);
     }
   }

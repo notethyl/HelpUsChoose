@@ -110,23 +110,60 @@ h1 {
   outline: none;
 }
 
+.day-number-wrap {
+  position: relative;
+  display: flex;
+  width: 108px;
+  height: 66px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto;
+  z-index: 2;
+}
+
+.day-number-chain {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  color: #7f8795;
+  filter: drop-shadow(0 1px 2px rgba(0, 0, 0, .85));
+}
+
 .day-number {
+  position: relative;
+  z-index: 1;
   color: #b8bac2;
-  font-size: 27px;
+  font-size: 30px;
   font-weight: 400;
   line-height: 1;
   letter-spacing: .04em;
 }
 
-.tile-lock {
-  width: 19px;
-  height: 21px;
-  color: #666b78;
-  opacity: .72;
+.day-tile.is-locked .day-number-wrap {
+  width: 136px;
+  height: 72px;
 }
 
-.tile-lock svg, .large-lock svg { display: block; width: 100%; height: 100%; }
+.day-tile.is-locked .day-number {
+  color: #d1d3da;
+  font-size: 38px;
+  letter-spacing: .06em;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, .9);
+}
 
+.day-tile.is-lock-rejected {
+  animation: locked-day-rattle .18s ease-out;
+}
+
+@keyframes locked-day-rattle {
+  0%, 100% { transform: translateX(0); }
+  25% { transform: translateX(-2px); }
+  55% { transform: translateX(2px); }
+  80% { transform: translateX(-1px); }
+}
 
 /* Milestone days: restrained red warning tint. */
 .day-tile.is-important {
@@ -135,11 +172,7 @@ h1 {
 }
 
 .day-tile.is-important .day-number,
-.day-tile.is-important .tile-lock {
-  color: #bd858b;
-}
-
-.day-tile.is-important:hover,
+.day-tile.is-important .day-tile.is-important:hover,
 .day-tile.is-important:focus-visible {
   border-color: rgba(197, 86, 96, .78);
   background: linear-gradient(145deg, rgba(111, 31, 41, .38), rgba(30, 15, 21, .86));
@@ -156,9 +189,7 @@ h1 {
 }
 
 .day-tile.is-christmas .day-number { color: #c2c5b9; }
-.day-tile.is-christmas .tile-lock { color: #a1b39f; opacity: .88; }
-
-.day-tile.is-christmas:hover,
+.day-tile.is-christmas .day-tile.is-christmas:hover,
 .day-tile.is-christmas:focus-visible {
   border-color: rgba(132, 168, 127, .68);
   background:
@@ -177,9 +208,7 @@ h1 {
 }
 
 .day-tile.is-evil .day-number { color: #a66d76; }
-.day-tile.is-evil .tile-lock { color: #8f515c; opacity: .88; }
-
-.day-tile.is-evil:hover,
+.day-tile.is-evil .day-tile.is-evil:hover,
 .day-tile.is-evil:focus-visible {
   border-color: rgba(158, 46, 60, .82);
   background:
@@ -189,9 +218,7 @@ h1 {
 }
 
 .day-tile.is-unlocked { border-color: rgba(143, 150, 170, .3); }
-.day-tile.is-unlocked .tile-lock { color: #a0a5b4; opacity: .9; }
-
-.tile-reward-icon {
+.day-tile.is-unlocked .tile-reward-icon {
   display: flex;
   width: 100%;
   min-height: 58px;
@@ -269,16 +296,6 @@ h1 {
   text-align: center;
 }
 
-.large-lock {
-  width: 48px;
-  height: 54px;
-  margin-bottom: 25px;
-  color: #858a9a;
-  opacity: .85;
-}
-
-.large-lock.broken { color: #b0b4c2; }
-
 .dialog-kicker {
   min-height: 24px;
   margin: 0 0 5px;
@@ -315,7 +332,6 @@ h1 {
   padding: 58px 22px 24px;
 }
 
-.dialog-content.is-game-active .large-lock,
 .dialog-content.is-game-active #dialog-kicker,
 .dialog-content.is-game-active #dialog-day {
   display: none;
@@ -489,7 +505,6 @@ h1 {
   padding: 54px 34px 28px;
 }
 
-.dialog-content.is-piano-active .large-lock,
 .dialog-content.is-piano-active #dialog-kicker,
 .dialog-content.is-piano-active #dialog-day,
 .dialog-content.is-piano-active #response-message {
@@ -859,13 +874,7 @@ h1 {
   text-shadow: 0 0 8px rgba(255, 38, 64, .65);
 }
 
-.day-tile.is-objector-day .tile-lock {
-  color: #f17b88;
-  opacity: 1;
-  filter: drop-shadow(0 0 5px rgba(255, 28, 58, .9));
-}
-
-.day-tile.is-objector-day:hover,
+.day-tile.is-objector-day .day-tile.is-objector-day:hover,
 .day-tile.is-objector-day:focus-visible {
   border-color: rgba(235, 70, 88, .95);
   background:
@@ -932,6 +941,12 @@ h1 {
 }
 
 
+.day-tile > .day-number-wrap,
+.day-tile > .tile-reward-icon {
+  position: relative;
+  z-index: 2;
+}
+
 .day-christmas-lights {
   position: absolute;
   top: 0;
@@ -948,32 +963,8 @@ h1 {
 }
 
 .day-tile > .day-number,
-.day-tile > .tile-lock,
 .day-tile > .tile-reward-icon {
   position: relative;
   z-index: 2;
 }
 
-.large-lock {
-  position: relative;
-}
-
-.large-lock-symbol {
-  position: relative;
-  z-index: 1;
-}
-
-.large-lock-lights {
-  position: absolute;
-  top: -9px;
-  left: 50%;
-  z-index: 2;
-  display: block;
-  width: 154px;
-  height: 34px;
-  transform: translateX(-50%);
-  object-fit: cover;
-  object-position: center 50%;
-  pointer-events: none;
-  user-select: none;
-}
